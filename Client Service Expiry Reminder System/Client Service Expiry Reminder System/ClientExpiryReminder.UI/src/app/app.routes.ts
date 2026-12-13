@@ -1,0 +1,65 @@
+import { Routes } from '@angular/router';
+import { Shell } from './components/shell/shell';
+import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
+
+/** Pages are lazy-loaded. (Login and the auth guard are added in Phase 8.) */
+export const routes: Routes = [
+  {
+    // The client's personal sign-up page: public, outside the admin layout.
+    path: 'subscribe/:link',
+    title: 'Renewal reminders',
+    loadComponent: () => import('./pages/subscribe/subscribe').then((m) => m.Subscribe),
+  },
+  {
+    path: '',
+    component: Shell,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'clients',
+        title: 'Clients',
+        loadComponent: () => import('./pages/clients/client-list/client-list').then((m) => m.ClientList),
+      },
+      {
+        path: 'clients/new',
+        title: 'Add client',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/clients/client-form/client-form').then((m) => m.ClientForm),
+      },
+      {
+        path: 'clients/:id',
+        title: 'Client details',
+        loadComponent: () => import('./pages/clients/client-detail/client-detail').then((m) => m.ClientDetail),
+      },
+      {
+        path: 'clients/:id/edit',
+        title: 'Edit client',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/clients/client-form/client-form').then((m) => m.ClientForm),
+      },
+      {
+        path: 'dashboard',
+        title: 'Dashboard',
+        loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'reports',
+        title: 'Expiry reports',
+        loadComponent: () => import('./pages/reports/reports').then((m) => m.Reports),
+      },
+      {
+        path: 'notifications',
+        title: 'Notification history',
+        loadComponent: () =>
+          import('./pages/notifications/notification-history').then((m) => m.NotificationHistory),
+      },
+      {
+        path: 'settings',
+        title: 'Settings',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
+      },
+      { path: '**', redirectTo: 'dashboard' },
+    ],
+  },
+];

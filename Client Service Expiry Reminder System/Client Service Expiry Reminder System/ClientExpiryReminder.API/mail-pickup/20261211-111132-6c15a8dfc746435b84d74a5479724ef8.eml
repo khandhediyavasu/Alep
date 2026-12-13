@@ -1,0 +1,24 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Reminder: your CCA expires in 12 days (23-12-2026)
+Message-Id: <3AY7RMH32VU4.7B79YJH08Q3E1@ifour-66>
+To: shivshakti.packaging@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-QiKsKQQm0cqCLBrIVdQQrQ=="
+
+--=-QiKsKQQm0cqCLBrIVdQQrQ==
+Content-Type: text/plain; charset=utf-8
+
+Dear Shiv Shakti Packaging,
+
+This is a reminder that your CCA (Consolidated Consent & Authorisation) is valid up to 23-12-2026 and expires in 12 days. Please start the renewal process in time.
+
+Regards
+--=-QiKsKQQm0cqCLBrIVdQQrQ==
+Content-Type: text/html; charset=utf-8
+
+<p>Dear Shiv Shakti Packaging,</p>
+<p>This is a reminder that your <b>CCA (Consolidated Consent &amp; Authorisation)</b> is valid up to <b>23-12-2026</b>
+and expires in 12 days. Please start the renewal process in time.</p>
+<p>Regards</p>
+--=-QiKsKQQm0cqCLBrIVdQQrQ==--

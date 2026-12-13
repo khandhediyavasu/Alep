@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:31 +0530
+Subject: Expiry Reminder: Patel Engineering Works =?utf-8?b?4oCT?= CCA service
+ expires tomorrow (12-12-2026)
+Message-Id: <278GQMH32VU4.HC3S4YI74UIF@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-8q2GqrJhZrjdUCK6ryvgsw=="
+
+--=-8q2GqrJhZrjdUCK6ryvgsw==
+Content-Type: text/plain; charset=utf-8
+
+Patel Engineering Works – CCA service expires tomorrow (12-12-2026).
+--=-8q2GqrJhZrjdUCK6ryvgsw==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Patel Engineering Works – CCA service expires tomorrow (12-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Patel Engineering Works</td></tr>
+  <tr><td><b>Area</b></td><td>Sanand GIDC</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 90000 00004</td></tr>
+  <tr><td><b>Email</b></td><td>patel.engineering@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CCA – Consolidated Consent &amp; Authorisation</td></tr>
+  <tr><td><b>Valid up to</b></td><td>12-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-8q2GqrJhZrjdUCK6ryvgsw==--

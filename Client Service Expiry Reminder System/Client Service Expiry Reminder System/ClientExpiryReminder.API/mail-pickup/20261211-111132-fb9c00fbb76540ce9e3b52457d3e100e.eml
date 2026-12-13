@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Expiry Reminder: Bharat Steel Fabricators =?utf-8?b?4oCT?= CGWA
+ service expires in 10 days (21-12-2026)
+Message-Id: <DF71RMH32VU4.LP5POIQC4Q5S@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-xhMaf1QmmKa/C9+HP+vNRA=="
+
+--=-xhMaf1QmmKa/C9+HP+vNRA==
+Content-Type: text/plain; charset=utf-8
+
+Bharat Steel Fabricators – CGWA service expires in 10 days (21-12-2026).
+--=-xhMaf1QmmKa/C9+HP+vNRA==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Bharat Steel Fabricators – CGWA service expires in 10 days (21-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Bharat Steel Fabricators</td></tr>
+  <tr><td><b>Area</b></td><td>Dahej SEZ</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 90000 00010</td></tr>
+  <tr><td><b>Email</b></td><td>bharat.steel@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CGWA – Central Ground Water Authority NOC</td></tr>
+  <tr><td><b>Valid up to</b></td><td>21-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-xhMaf1QmmKa/C9+HP+vNRA==--

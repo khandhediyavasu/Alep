@@ -1,0 +1,168 @@
+@if (notFound()) {
+  <app-page-header heading="Client not found" />
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon">person_off</mat-icon>
+    <p>This client does not exist or has been deleted.</p>
+    <a mat-stroked-button routerLink="/clients">Back to clients</a>
+  </section>
+} @else if (error()) {
+  <app-page-header heading="Client details" />
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon error">cloud_off</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">Try again</button>
+  </section>
+} @else if (client(); as c) {
+  <app-page-header [heading]="c.clientName" [subtitle]="c.area">
+    <a mat-button routerLink="/clients">
+      <mat-icon>arrow_back</mat-icon>
+      Clients
+    </a>
+    <a mat-stroked-button routerLink="/notifications" [queryParams]="{ clientId: c.id }">
+      <mat-icon>notifications</mat-icon>
+      Reminders sent
+    </a>
+    <button mat-stroked-button type="button" class="danger-outline" (click)="deleteClient()" [disabled]="deleting()">
+      <mat-icon>delete</mat-icon>
+      Delete
+    </button>
+    <a mat-flat-button [routerLink]="['/clients', c.id, 'edit']">
+      <mat-icon>edit</mat-icon>
+      Edit
+    </a>
+  </app-page-header>
+
+  <div class="detail-grid">
+    <section class="panel">
+      <h2 class="form-section-title">Contact</h2>
+      <dl class="detail-list">
+        <dt>Client status</dt>
+        <dd>
+          <span [class]="'account-chip account-' + c.accountStatus">{{ c.accountStatusLabel }}</span>
+          @if (c.accountStatus !== 'Active') {
+            <span class="muted small"> · No automatic reminders</span>
+          }
+        </dd>
+        <dt>Service status</dt>
+        <dd><app-status-badge [status]="c.overallStatus" [label]="c.overallStatusLabel" /></dd>
+        <dt>Area</dt>
+        <dd>{{ c.area }}</dd>
+        <dt>Phone</dt>
+        <dd><a [href]="'tel:+91' + c.phoneNumber">{{ c.phoneNumber | indianPhone }}</a></dd>
+        <dt>Email</dt>
+        <dd><a [href]="'mailto:' + c.emailAddress">{{ c.emailAddress }}</a></dd>
+        <dt>Added</dt>
+        <dd>{{ c.createdAt | timestamp }}</dd>
+        <dt>Last updated</dt>
+        <dd>{{ c.updatedAt | timestamp }}</dd>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2 class="form-section-title">Services</h2>
+      <ul class="service-list">
+        @for (row of serviceRows(); track $index) {
+          <li class="service-item" [class.not-held]="!row.expiry">
+            <div class="service-name">
+              <span class="service-chip">{{ row.info.type }}</span>
+              <span>{{ row.info.name }}</span>
+            </div>
+            @if (row.expiry; as e) {
+              <div class="service-validity">
+                <span>Valid upto <strong>{{ e.expiryDate | dmyDate }}</strong></span>
+                <span [class]="'expiry-days days-' + e.status">{{ e.daysRemaining | daysLeft }}</span>
+                <app-status-badge [status]="e.status" [label]="e.statusLabel" />
+              </div>
+            } @else {
+              <div class="muted small">Not held</div>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel span-all">
+      <h2 class="form-section-title">Reminders to this client</h2>
+      @if (c.accountStatus !== 'Active') {
+        <p class="info-note">
+          <mat-icon inline>pause_circle</mat-icon>
+          <span>
+            @if (c.accountStatus === 'Enquiry') {
+              This client is an <b>enquiry</b>:
+            } @else {
+              This client is <b>{{ c.accountStatusLabel | lowercase }}</b>:
+            }
+            automatic reminders are not sent to them or about them. Set the client status back to Active on the Edit page to restart them.
+          </span>
+        </p>
+      }
+      <div class="email-action">
+        <button
+          mat-flat-button
+          type="button"
+          (click)="sendReminder()"
+          [disabled]="sendingReminder() || servicesToRemind().length === 0"
+        >
+          @if (sendingReminder()) {
+            <mat-spinner diameter="18" class="button-spinner" />
+          } @else {
+            <mat-icon>campaign</mat-icon>
+          }
+          Send reminder
+        </button>
+        @if (servicesToRemind().length === 0) {
+          <span class="muted small">Nothing to remind about: every service is valid for a while yet.</span>
+        } @else {
+          <span class="muted small">Sends it {{ reminderChannels() }}.</span>
+        }
+      </div>
+      <dl class="detail-list">
+        <dt>Email</dt>
+        <dd>Sent to {{ c.emailAddress }}</dd>
+        <dt>Phone notifications</dt>
+        <dd>
+          @if (push(); as p) {
+            @if (p.devices.length === 0) {
+              <span class="muted">Not turned on yet</span>
+            } @else {
+              @for (d of p.devices; track d.id) {
+                <div class="device-line">
+                  <mat-icon inline>{{ platformIcons[d.platform] }}</mat-icon>
+                  {{ d.deviceName ?? 'Device' }}
+                </div>
+              }
+            }
+          } @else {
+            <span class="muted">—</span>
+          }
+        </dd>
+      </dl>
+      @if (push(); as p) {
+        <p class="muted small">
+          Send this personal link to the client. They open it on their phone and tap <b>Turn on reminders</b>.
+        </p>
+        <div class="link-box">
+          <code>{{ p.signUpLink }}</code>
+        </div>
+        <div class="link-actions">
+          <button mat-stroked-button type="button" (click)="copyLink()">
+            <mat-icon>content_copy</mat-icon>
+            Copy link
+          </button>
+          <a mat-stroked-button [href]="mailtoLink()">
+            <mat-icon>mail</mat-icon>
+            Email link
+          </a>
+          @if (p.devices.length > 0) {
+            <button mat-stroked-button type="button" (click)="sendTest()" [disabled]="sendingTest()">
+              <mat-icon>send</mat-icon>
+              Send test
+            </button>
+          }
+        </div>
+      }
+    </section>
+  </div>
+} @else if (loading()) {
+  <section class="panel empty-panel"><mat-spinner diameter="36" /></section>
+}

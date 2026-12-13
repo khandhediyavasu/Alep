@@ -1,0 +1,24 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Reminder: your CGWA expires in 20 days (31-12-2026)
+Message-Id: <J4XGRMH32VU4.YSSRY5Q6X2KS3@ifour-66>
+To: sai.foods@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-YKkmcUpjnSvov+9wPvRgoA=="
+
+--=-YKkmcUpjnSvov+9wPvRgoA==
+Content-Type: text/plain; charset=utf-8
+
+Dear Sai Food Products,
+
+This is a reminder that your CGWA (Central Ground Water Authority NOC) is valid up to 31-12-2026 and expires in 20 days. Please start the renewal process in time.
+
+Regards
+--=-YKkmcUpjnSvov+9wPvRgoA==
+Content-Type: text/html; charset=utf-8
+
+<p>Dear Sai Food Products,</p>
+<p>This is a reminder that your <b>CGWA (Central Ground Water Authority NOC)</b> is valid up to <b>31-12-2026</b>
+and expires in 20 days. Please start the renewal process in time.</p>
+<p>Regards</p>
+--=-YKkmcUpjnSvov+9wPvRgoA==--

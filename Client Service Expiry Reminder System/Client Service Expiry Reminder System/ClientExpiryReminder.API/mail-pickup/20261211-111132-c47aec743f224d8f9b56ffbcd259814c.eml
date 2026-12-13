@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Expiry Reminder: Mahalaxmi Dyes =?utf-8?b?4oCT?= CGWA service expires
+ in 5 days (16-12-2026)
+Message-Id: <QV8SQMH32VU4.UT0C2Y1GGC883@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-CLcV+sz0qt2LY+caHtrIag=="
+
+--=-CLcV+sz0qt2LY+caHtrIag==
+Content-Type: text/plain; charset=utf-8
+
+Mahalaxmi Dyes – CGWA service expires in 5 days (16-12-2026).
+--=-CLcV+sz0qt2LY+caHtrIag==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Mahalaxmi Dyes – CGWA service expires in 5 days (16-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Mahalaxmi Dyes</td></tr>
+  <tr><td><b>Area</b></td><td>Odhav GIDC</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 90000 00008</td></tr>
+  <tr><td><b>Email</b></td><td>mahalaxmi.dyes@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CGWA – Central Ground Water Authority NOC</td></tr>
+  <tr><td><b>Valid up to</b></td><td>16-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-CLcV+sz0qt2LY+caHtrIag==--

@@ -1,0 +1,26 @@
+# Visual Studio / VS Code working files
+.vs/
+*.user
+*.suo
+*.slnx.sqlite
+
+# .NET build output
+bin/
+obj/
+TestResults/
+
+# Angular / Node
+node_modules/
+.angular/
+dist/
+coverage/
+
+# Secrets - never commit
+secrets/
+appsettings.Development.json
+*.env
+.env*
+
+# OS junk
+Thumbs.db
+.DS_Store

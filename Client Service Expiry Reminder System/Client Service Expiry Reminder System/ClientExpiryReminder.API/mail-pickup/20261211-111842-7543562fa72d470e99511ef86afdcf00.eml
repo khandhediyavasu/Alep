@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@localhost>
+Date: Fri, 11 Dec 2026 16:48:42 +0530
+Subject: Expiry Reminder: Phase5 Retry Test Co =?utf-8?b?4oCT?= CTE service
+ expires in 5 days (16-12-2026)
+Message-Id: <QCC7YLJ32VU4.F2XTRA2CHVT51@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-zCgxH+bcSiwL+lxlgJXxQg=="
+
+--=-zCgxH+bcSiwL+lxlgJXxQg==
+Content-Type: text/plain; charset=utf-8
+
+Phase5 Retry Test Co – CTE service expires in 5 days (16-12-2026).
+--=-zCgxH+bcSiwL+lxlgJXxQg==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Phase5 Retry Test Co – CTE service expires in 5 days (16-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Phase5 Retry Test Co</td></tr>
+  <tr><td><b>Area</b></td><td>Test Area</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 98765 00001</td></tr>
+  <tr><td><b>Email</b></td><td>retrytest@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CTE – Consent to Establish</td></tr>
+  <tr><td><b>Valid up to</b></td><td>16-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-zCgxH+bcSiwL+lxlgJXxQg==--

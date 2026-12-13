@@ -1,0 +1,24 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Reminder: your CTE expires in 3 days (14-12-2026)
+Message-Id: <9GAQQMH32VU4.HLWBUFVLEBTF@ifour-66>
+To: patel.engineering@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-z3hgyNj9lREbgb6j4zVB4g=="
+
+--=-z3hgyNj9lREbgb6j4zVB4g==
+Content-Type: text/plain; charset=utf-8
+
+Dear Patel Engineering Works,
+
+This is a reminder that your CTE (Consent to Establish) is valid up to 14-12-2026 and expires in 3 days. Please start the renewal process in time.
+
+Regards
+--=-z3hgyNj9lREbgb6j4zVB4g==
+Content-Type: text/html; charset=utf-8
+
+<p>Dear Patel Engineering Works,</p>
+<p>This is a reminder that your <b>CTE (Consent to Establish)</b> is valid up to <b>14-12-2026</b>
+and expires in 3 days. Please start the renewal process in time.</p>
+<p>Regards</p>
+--=-z3hgyNj9lREbgb6j4zVB4g==--

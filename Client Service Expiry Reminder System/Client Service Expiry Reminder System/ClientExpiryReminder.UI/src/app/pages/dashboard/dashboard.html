@@ -1,0 +1,83 @@
+@let s = summary();
+
+<section class="hero" aria-labelledby="dashboard-title">
+  <div>
+    <div class="hero-eyebrow">{{ s ? 'Status as of ' + (s.today | dmyDate) : 'Loading the latest figures…' }}</div>
+    <h1 id="dashboard-title">Dashboard</h1>
+    <p>Keep every client's CTE, CCA, CGWA and other services renewed on time.</p>
+    @if (s) {
+      <div class="hero-stats">
+        <a class="hero-stat" routerLink="/reports" [queryParams]="{ status: 'ExpiringSoon' }">
+          <mat-icon>schedule</mat-icon>
+          {{ s.expiringSoonServices }} expiring within {{ s.expiringSoonDays }} days
+        </a>
+        <a class="hero-stat" routerLink="/reports" [queryParams]="{ status: 'Expired' }">
+          <mat-icon>event_busy</mat-icon>
+          {{ s.expiredServices }} expired
+        </a>
+      </div>
+    }
+  </div>
+  <div class="hero-actions">
+    <button mat-stroked-button class="hero-secondary" type="button" (click)="refresh()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+    <a mat-flat-button class="hero-primary" routerLink="/clients/new">
+      <mat-icon>add</mat-icon>
+      Add client
+    </a>
+  </div>
+</section>
+
+<div class="summary-grid">
+  <app-summary-card label="Total clients" icon="groups" tone="primary" [value]="s?.totalClients ?? null" link="/clients" />
+  <app-summary-card
+    label="CTE services"
+    icon="factory"
+    tone="sky"
+    caption="Consent to Establish"
+    [value]="s?.totalCteServices ?? null"
+    link="/reports"
+    [queryParams]="{ serviceType: 'CTE' }"
+  />
+  <app-summary-card
+    label="CCA services"
+    icon="verified"
+    tone="teal"
+    caption="Consolidated Consent & Authorisation"
+    [value]="s?.totalCcaServices ?? null"
+    link="/reports"
+    [queryParams]="{ serviceType: 'CCA' }"
+  />
+  <app-summary-card
+    label="CGWA services"
+    icon="water_drop"
+    tone="violet"
+    caption="Central Ground Water Authority NOC"
+    [value]="s?.totalCgwaServices ?? null"
+    link="/reports"
+    [queryParams]="{ serviceType: 'CGWA' }"
+  />
+  <app-summary-card
+    label="Expiring soon"
+    icon="schedule"
+    tone="warning"
+    [caption]="'Within ' + (s?.expiringSoonDays ?? 30) + ' days'"
+    [value]="s?.expiringSoonServices ?? null"
+    link="/reports"
+    [queryParams]="{ status: 'ExpiringSoon' }"
+  />
+  <app-summary-card
+    label="Expired"
+    icon="event_busy"
+    tone="danger"
+    caption="Renewal overdue"
+    [value]="s?.expiredServices ?? null"
+    link="/reports"
+    [queryParams]="{ status: 'Expired' }"
+  />
+</div>
+
+<h2 class="section-title">Expiry overview</h2>
+<app-expiry-table defaultStatus="ExpiringSoon" />

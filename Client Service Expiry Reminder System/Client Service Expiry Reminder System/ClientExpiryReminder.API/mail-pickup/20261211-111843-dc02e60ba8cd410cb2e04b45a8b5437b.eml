@@ -1,0 +1,24 @@
+From: Client Expiry Reminder <reminders@localhost>
+Date: Fri, 11 Dec 2026 16:48:43 +0530
+Subject: Reminder: your CTE expires in 5 days (16-12-2026)
+Message-Id: <DMAH1MJ32VU4.0GQC3YAEX1QC@ifour-66>
+To: retrytest@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-MWCX5PQU0YZNwZzqIe9NhA=="
+
+--=-MWCX5PQU0YZNwZzqIe9NhA==
+Content-Type: text/plain; charset=utf-8
+
+Dear Phase5 Retry Test Co,
+
+This is a reminder that your CTE (Consent to Establish) is valid up to 16-12-2026 and expires in 5 days. Please start the renewal process in time.
+
+Regards
+--=-MWCX5PQU0YZNwZzqIe9NhA==
+Content-Type: text/html; charset=utf-8
+
+<p>Dear Phase5 Retry Test Co,</p>
+<p>This is a reminder that your <b>CTE (Consent to Establish)</b> is valid up to <b>16-12-2026</b>
+and expires in 5 days. Please start the renewal process in time.</p>
+<p>Regards</p>
+--=-MWCX5PQU0YZNwZzqIe9NhA==--

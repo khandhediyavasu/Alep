@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Expiry Reminder: Shiv Shakti Packaging =?utf-8?b?4oCT?= CCA service
+ expires in 12 days (23-12-2026)
+Message-Id: <2IA5RMH32VU4.H5M11KPKGH1G2@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-DN72uS0LVF4jVCPr+JdiqQ=="
+
+--=-DN72uS0LVF4jVCPr+JdiqQ==
+Content-Type: text/plain; charset=utf-8
+
+Shiv Shakti Packaging – CCA service expires in 12 days (23-12-2026).
+--=-DN72uS0LVF4jVCPr+JdiqQ==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Shiv Shakti Packaging – CCA service expires in 12 days (23-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Shiv Shakti Packaging</td></tr>
+  <tr><td><b>Area</b></td><td>Kalol GIDC</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 90000 00012</td></tr>
+  <tr><td><b>Email</b></td><td>shivshakti.packaging@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CCA – Consolidated Consent &amp; Authorisation</td></tr>
+  <tr><td><b>Valid up to</b></td><td>23-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-DN72uS0LVF4jVCPr+JdiqQ==--

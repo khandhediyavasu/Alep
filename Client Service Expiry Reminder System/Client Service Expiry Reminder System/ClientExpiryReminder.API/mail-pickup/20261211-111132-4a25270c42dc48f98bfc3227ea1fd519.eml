@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Expiry Reminder: Sai Food Products =?utf-8?b?4oCT?= CGWA service
+ expires in 20 days (31-12-2026)
+Message-Id: <3GWERMH32VU4.CFYK0MIGZQD12@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-5HT8EiN77qRdbsu69ZPZuA=="
+
+--=-5HT8EiN77qRdbsu69ZPZuA==
+Content-Type: text/plain; charset=utf-8
+
+Sai Food Products – CGWA service expires in 20 days (31-12-2026).
+--=-5HT8EiN77qRdbsu69ZPZuA==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Sai Food Products – CGWA service expires in 20 days (31-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Sai Food Products</td></tr>
+  <tr><td><b>Area</b></td><td>Kathwada GIDC</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 90000 00007</td></tr>
+  <tr><td><b>Email</b></td><td>sai.foods@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CGWA – Central Ground Water Authority NOC</td></tr>
+  <tr><td><b>Valid up to</b></td><td>31-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-5HT8EiN77qRdbsu69ZPZuA==--

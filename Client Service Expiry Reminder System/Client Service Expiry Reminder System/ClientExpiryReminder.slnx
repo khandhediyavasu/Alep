@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ClientExpiryReminder.API/ClientExpiryReminder.API.csproj" />
+  <Project Path="ClientExpiryReminder.Tests/ClientExpiryReminder.Tests.csproj" />
+</Solution>

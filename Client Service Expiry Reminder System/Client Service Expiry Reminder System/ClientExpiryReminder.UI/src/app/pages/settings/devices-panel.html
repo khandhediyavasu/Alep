@@ -1,0 +1,152 @@
+<section class="panel devices-panel" aria-labelledby="devices-title">
+  <h2 class="form-section-title" id="devices-title">Admin notifications on this device</h2>
+  <p class="muted small">
+    Turn on to get every client's reminders as a notification on this computer or phone.
+  </p>
+
+  <!-- This device -->
+  <div class="this-device" [class.is-on]="push.state() === 'on'">
+    @switch (push.state()) {
+      @case ('checking') {
+        <mat-spinner diameter="22" />
+        <span>Checking this device…</span>
+      }
+      @case ('working') {
+        <mat-spinner diameter="22" />
+        <span>One moment…</span>
+      }
+      @case ('on') {
+        <mat-icon class="ok-text">notifications_active</mat-icon>
+        <div class="this-device-text">
+          <b>This device receives reminders.</b>
+        </div>
+        <button mat-stroked-button type="button" (click)="turnOff()">
+          <mat-icon>notifications_off</mat-icon>
+          Turn off
+        </button>
+      }
+      @case ('off') {
+        <mat-icon class="muted">notifications_none</mat-icon>
+        <div class="this-device-text">
+          <b>This device doesn't receive reminders.</b>
+          <div class="muted small">Your browser will ask for permission to show notifications.</div>
+        </div>
+        <button mat-flat-button type="button" (click)="turnOn()">
+          <mat-icon>notifications_active</mat-icon>
+          Turn on for this device
+        </button>
+      }
+      @case ('blocked') {
+        <mat-icon class="warn-text">block</mat-icon>
+        <div class="this-device-text">
+          <b>Notifications are blocked for this site.</b>
+          <div class="muted small">
+            Allow them in the browser's site settings (the icon left of the address), then reload this page.
+          </div>
+        </div>
+      }
+      @case ('needs-install') {
+        <mat-icon class="muted">install_mobile</mat-icon>
+        <div class="this-device-text">
+          <b>Install the app to get notifications on iPhone or iPad.</b>
+          <div class="muted small">
+            In Safari tap <b>Share</b> → <b>Add to Home Screen</b>, open the app from the Home Screen, and turn
+            notifications on there (iOS 16.4 or later).
+          </div>
+        </div>
+      }
+      @case ('not-ready') {
+        <mat-icon class="warn-text">cloud_off</mat-icon>
+        <div class="this-device-text">
+          <b>Push notifications aren't set up on the server yet.</b>
+          @if (push.reason()) {
+            <div class="muted small">{{ push.reason() }}</div>
+          }
+        </div>
+        <button mat-button type="button" (click)="push.recheck()">
+          <mat-icon>refresh</mat-icon>
+          Check again
+        </button>
+      }
+      @default {
+        <mat-icon class="muted">desktop_access_disabled</mat-icon>
+        <div class="this-device-text">
+          <b>This browser can't receive push notifications.</b>
+          <div class="muted small">Use a current Chrome, Edge, Firefox or Safari.</div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- All devices -->
+  <div class="devices-header">
+    <h3 class="channels-title">Devices turned on ({{ devices().length }})</h3>
+    <button
+      mat-stroked-button
+      type="button"
+      (click)="sendTest(null)"
+      [disabled]="!devices().length || busyId() !== null"
+    >
+      @if (busyId() === 0) {
+        <mat-spinner diameter="18" class="button-spinner" />
+      } @else {
+        <mat-icon>send</mat-icon>
+      }
+      Send test notification
+    </button>
+  </div>
+
+  @if (loading() && !devices().length) {
+    <mat-spinner diameter="24" />
+  } @else if (loadError()) {
+    <p class="small error-line">{{ loadError() }}</p>
+  } @else if (!devices().length) {
+    <p class="muted small">No devices yet. Turn notifications on above, on each computer or phone that should get them.</p>
+  } @else {
+    <ul class="device-list">
+      @for (device of devices(); track device.id) {
+        <li class="device-row">
+          <mat-icon class="device-icon">{{ platformIcons[device.platform] }}</mat-icon>
+          <div class="device-text">
+            <div>
+              {{ device.deviceName ?? device.platform }}
+              @if (device.id === push.deviceId()) {
+                <span class="inline-chip">This device</span>
+              }
+            </div>
+            <div class="muted small">
+              Last active {{ formatTimestamp(device.lastSeenAt ?? device.createdAt) }} · Added
+              {{ formatTimestamp(device.createdAt) }}
+            </div>
+          </div>
+          <div class="device-actions">
+            <button
+              mat-icon-button
+              type="button"
+              (click)="sendTest(device)"
+              [disabled]="busyId() !== null"
+              matTooltip="Send a test notification to this device"
+              [attr.aria-label]="'Send a test notification to ' + (device.deviceName ?? 'device')"
+            >
+              @if (busyId() === device.id) {
+                <mat-spinner diameter="18" />
+              } @else {
+                <mat-icon>send</mat-icon>
+              }
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              (click)="remove(device)"
+              [disabled]="busyId() !== null"
+              matTooltip="Stop notifications on this device"
+              [attr.aria-label]="'Stop notifications on ' + (device.deviceName ?? 'device')"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

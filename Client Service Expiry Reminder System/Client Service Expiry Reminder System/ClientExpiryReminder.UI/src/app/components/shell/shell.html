@@ -1,0 +1,77 @@
+<mat-sidenav-container class="shell" autosize>
+  <mat-sidenav
+    #drawer
+    class="shell-nav"
+    [mode]="viewport.isCompact() ? 'over' : 'side'"
+    [opened]="!viewport.isCompact()"
+    [fixedInViewport]="viewport.isCompact()"
+    role="navigation"
+    aria-label="Main menu"
+  >
+    <div class="shell-nav-inner">
+    <div class="brand">
+      <span class="brand-logo"><img [src]="company.logo" alt="" width="34" height="20" /></span>
+      <span class="brand-text">
+        <span class="brand-name">{{ company.name }}</span>
+        <span class="brand-tag">{{ appName }}</span>
+      </span>
+    </div>
+
+    <div class="nav-label">Menu</div>
+    <mat-nav-list>
+      @for (item of navItems; track item.path) {
+        <a
+          mat-list-item
+          [routerLink]="item.path"
+          routerLinkActive
+          #rla="routerLinkActive"
+          [activated]="rla.isActive"
+          [attr.aria-current]="rla.isActive ? 'page' : null"
+          (click)="closeIfCompact()"
+        >
+          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
+          <span matListItemTitle>{{ item.label }}</span>
+        </a>
+      }
+    </mat-nav-list>
+
+    <div class="nav-footer">
+      <b>Stay ahead of renewals</b>
+      Reminders go out automatically by email and on your clients' phones.
+    </div>
+    </div>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-content">
+    <mat-toolbar class="shell-toolbar">
+      @if (viewport.isCompact()) {
+        <button mat-icon-button (click)="drawer.toggle()" aria-label="Open menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+        <img class="toolbar-logo" [src]="company.logo" alt="" width="34" height="20" />
+        <span class="toolbar-title">{{ company.name }}</span>
+      }
+      <span class="toolbar-spacer"></span>
+      <span class="toolbar-user" matTooltip="Sign-in is added in Phase 8">
+        <span class="avatar" aria-hidden="true">A</span>
+        <span class="hide-phone">Admin</span>
+      </span>
+    </mat-toolbar>
+
+    <div class="progress-slot" aria-hidden="true">
+      @if (loading.isLoading()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+    </div>
+
+    <main class="shell-main">
+      <router-outlet />
+    </main>
+
+    <footer class="shell-footer">
+      <span class="footer-name">{{ company.name }}</span>
+      <span>{{ companyAddress }}</span>
+      <span>GSTIN: {{ company.gstin }}</span>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>

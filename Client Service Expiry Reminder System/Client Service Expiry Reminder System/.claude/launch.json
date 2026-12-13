@@ -1,0 +1,43 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ui",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "ClientExpiryReminder.UI",
+        "start"
+      ],
+      "port": 4200
+    },
+    {
+      "name": "ui-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "ClientExpiryReminder.UI",
+        "start",
+        "--",
+        "--configuration",
+        "production",
+        "--port",
+        "4300"
+      ],
+      "port": 4300
+    },
+    {
+      "name": "ui-4201",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "--prefix",
+        "ClientExpiryReminder.UI",
+        "start",
+        "--",
+        "--port",
+        "4201"
+      ],
+      "port": 4201
+    }
+  ]
+}

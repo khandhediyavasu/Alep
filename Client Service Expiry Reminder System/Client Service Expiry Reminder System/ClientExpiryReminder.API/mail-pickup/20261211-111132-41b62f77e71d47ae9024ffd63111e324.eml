@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Expiry Reminder: Patel Engineering Works =?utf-8?b?4oCT?= CTE service
+ expires in 3 days (14-12-2026)
+Message-Id: <WQCOQMH32VU4.LOG0G8AUL2TT1@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-Nn1Wb3GWpZTetvGfjtHwFg=="
+
+--=-Nn1Wb3GWpZTetvGfjtHwFg==
+Content-Type: text/plain; charset=utf-8
+
+Patel Engineering Works – CTE service expires in 3 days (14-12-2026).
+--=-Nn1Wb3GWpZTetvGfjtHwFg==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Patel Engineering Works – CTE service expires in 3 days (14-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Patel Engineering Works</td></tr>
+  <tr><td><b>Area</b></td><td>Sanand GIDC</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 90000 00004</td></tr>
+  <tr><td><b>Email</b></td><td>patel.engineering@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CTE – Consent to Establish</td></tr>
+  <tr><td><b>Valid up to</b></td><td>14-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-Nn1Wb3GWpZTetvGfjtHwFg==--

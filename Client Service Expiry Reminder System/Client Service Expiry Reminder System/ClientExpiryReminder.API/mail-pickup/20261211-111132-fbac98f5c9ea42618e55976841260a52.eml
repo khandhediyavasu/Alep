@@ -1,0 +1,24 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Reminder: your CGWA expires in 5 days (16-12-2026)
+Message-Id: <PQKUQMH32VU4.1TKIX1GZR29F@ifour-66>
+To: mahalaxmi.dyes@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-I+HV2FO3hn+UR4Xdz34OEw=="
+
+--=-I+HV2FO3hn+UR4Xdz34OEw==
+Content-Type: text/plain; charset=utf-8
+
+Dear Mahalaxmi Dyes,
+
+This is a reminder that your CGWA (Central Ground Water Authority NOC) is valid up to 16-12-2026 and expires in 5 days. Please start the renewal process in time.
+
+Regards
+--=-I+HV2FO3hn+UR4Xdz34OEw==
+Content-Type: text/html; charset=utf-8
+
+<p>Dear Mahalaxmi Dyes,</p>
+<p>This is a reminder that your <b>CGWA (Central Ground Water Authority NOC)</b> is valid up to <b>16-12-2026</b>
+and expires in 5 days. Please start the renewal process in time.</p>
+<p>Regards</p>
+--=-I+HV2FO3hn+UR4Xdz34OEw==--

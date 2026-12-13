@@ -1,0 +1,9 @@
+From: Client Expiry Reminder <reminders@localhost>
+Date: Sun, 13 Dec 2026 09:48:30 +0530
+Subject: Test email from Client Expiry Reminder
+Message-Id: <Y84CDMDM2VU4.95RX8C56PW4Q3@desktop-pfi5n8a>
+To: admin@example.com
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+This is a test email sent at 13-12-2026 09:48. If you received it, reminder emails are configured correctly.

@@ -1,0 +1,239 @@
+<app-page-header
+  heading="Notification History"
+  subtitle="Every reminder sent by email and push, newest first. Failed ones are retried automatically every 30 minutes."
+>
+  <button mat-stroked-button type="button" (click)="refresh()">
+    <mat-icon>refresh</mat-icon>
+    Refresh
+  </button>
+  <button mat-flat-button type="button" (click)="runNow()" [disabled]="running()">
+    @if (running()) {
+      <mat-spinner diameter="18" class="button-spinner" />
+    } @else {
+      <mat-icon>send</mat-icon>
+    }
+    Send due reminders now
+  </button>
+</app-page-header>
+
+<section class="panel" aria-label="Notification history">
+  <div class="table-toolbar">
+    <mat-button-toggle-group
+      class="status-toggle"
+      [formControl]="filters.controls.status"
+      aria-label="Filter by delivery status"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="All">All</mat-button-toggle>
+      @for (s of statuses; track s.status) {
+        <mat-button-toggle [value]="s.status">{{ s.label }}</mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    @if (clientId()) {
+      <span class="filter-chip">
+        <mat-icon>person</mat-icon>
+        {{ rows()[0]?.clientName ?? 'Client ' + clientId() }}
+        <button mat-icon-button type="button" (click)="resetFilters()" aria-label="Show all clients" matTooltip="Show all clients">
+          <mat-icon>close</mat-icon>
+        </button>
+      </span>
+    }
+
+    <span class="toolbar-spacer"></span>
+
+    <button mat-stroked-button type="button" (click)="toggleFilters()" [attr.aria-expanded]="filtersOpen()">
+      <mat-icon>filter_list</mat-icon>
+      Filters
+    </button>
+  </div>
+
+  @if (filtersOpen()) {
+    <form class="filter-grid" [formGroup]="filters" (submit)="$event.preventDefault()">
+      <mat-form-field>
+        <mat-label>Client name</mat-label>
+        <input matInput formControlName="clientName" autocomplete="off" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Service</mat-label>
+        <mat-select formControlName="serviceType">
+          <mat-option [value]="null">All services</mat-option>
+          @for (service of serviceTypes; track service.type) {
+            <mat-option [value]="service.type">{{ service.type }} · {{ service.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Channel</mat-label>
+        <mat-select formControlName="channel">
+          <mat-option [value]="null">All channels</mat-option>
+          @for (c of channels; track c.channel) {
+            <mat-option [value]="c.channel">{{ c.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Sent between</mat-label>
+        <mat-date-range-input [rangePicker]="rangePicker" [min]="minDate" [max]="maxDate">
+          <input matStartDate formControlName="fromDate" placeholder="From" />
+          <input matEndDate formControlName="toDate" placeholder="To" />
+        </mat-date-range-input>
+        <mat-hint>DD-MM-YYYY – DD-MM-YYYY</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+        <mat-date-range-picker #rangePicker />
+        @if (filters.controls.toDate.hasError('matEndDateInvalid')) {
+          <mat-error>'To' must be on or after 'From'.</mat-error>
+        } @else if (filters.controls.fromDate.invalid || filters.controls.toDate.invalid) {
+          <mat-error>Enter dates as DD-MM-YYYY.</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="filter-actions">
+        <button mat-button type="button" (click)="resetFilters()">
+          <mat-icon>restart_alt</mat-icon>
+          Reset
+        </button>
+      </div>
+    </form>
+  }
+
+  <div class="table-wrap" [class.is-loading]="loading()">
+    <table mat-table [dataSource]="rows()" class="data-table">
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Date</th>
+        <td mat-cell *matCellDef="let row" class="nowrap">
+          @let stamp = row.createdAt | timestamp;
+          <div>{{ stamp.substring(0, 10) }}</div>
+          <div class="muted small">{{ stamp.substring(11) }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="client">
+        <th mat-header-cell *matHeaderCellDef>Client</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.notificationType === 'Test' && !row.clientId) {
+            <span class="muted">Test</span>
+          } @else if (row.clientDeleted) {
+            <span>{{ row.clientName }}</span>
+            <span class="muted small"> (deleted)</span>
+          } @else {
+            <a class="cell-link" [routerLink]="['/clients', row.clientId]">{{ row.clientName }}</a>
+          }
+          @if (row.serviceType) {
+            <span class="service-chip inline-chip" [matTooltip]="serviceName(row.serviceType)">{{ row.serviceType }}</span>
+          }
+          @if (viewport.isPhone()) {
+            @if (row.reminderDays !== null) {
+              <div class="muted small">{{ describeInterval(row.reminderDays) }}</div>
+            }
+          } @else {
+            <div class="muted small message-line" [matTooltip]="row.message">{{ row.message }}</div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="reminder">
+        <th mat-header-cell *matHeaderCellDef>Reminder</th>
+        <td mat-cell *matCellDef="let row" class="nowrap">
+          @if (row.notificationType === 'Reminder') {
+            <div>{{ describeInterval(row.reminderDays) }}</div>
+            <div class="muted small">Valid upto {{ row.expiryDate | dmyDate }}</div>
+          } @else if (row.notificationType === 'Manual') {
+            <div>Sent by hand</div>
+            <div class="muted small">{{ row.message }}</div>
+          } @else if (row.notificationType === 'Test') {
+            <span class="muted">Test</span>
+          } @else {
+            <span class="muted">—</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="deliveryStatus">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row">
+          <div class="status-line">
+            <span class="status-badge" [class]="'delivery-' + row.deliveryStatus">{{ row.deliveryStatus }}</span>
+            @if (row.attemptCount > 1) {
+              <span class="muted small">{{ row.attemptCount }} attempts</span>
+            }
+          </div>
+          <div class="channel-cell small" [matTooltip]="row.recipient">
+            <mat-icon class="channel-icon">{{ channelIcon(row.notificationChannel) }}</mat-icon>
+            <span class="recipient-line">{{ channelLabel(row.notificationChannel) }} · {{ row.recipient }}</span>
+          </div>
+          @if (row.errorMessage) {
+            <div
+              class="small error-line"
+              [class.warning-line]="row.deliveryStatus === 'Sent'"
+              [matTooltip]="row.errorMessage"
+            >
+              {{ row.errorMessage }}
+            </div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let row" class="actions-cell">
+          @if (row.canRetry) {
+            <button
+              mat-stroked-button
+              type="button"
+              (click)="retry(row)"
+              [disabled]="retrying() !== null"
+              [attr.aria-label]="'Retry notification to ' + (row.clientName ?? 'client')"
+            >
+              @if (retrying() === row.id) {
+                <mat-spinner diameter="16" class="button-spinner" />
+              } @else {
+                <mat-icon>replay</mat-icon>
+              }
+              Retry
+            </button>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="columns().length">
+          <div class="table-state">
+            @if (loading()) {
+              <mat-spinner diameter="32" />
+            } @else if (error()) {
+              <mat-icon class="state-icon error">cloud_off</mat-icon>
+              <p>{{ error() }}</p>
+              <button mat-stroked-button type="button" (click)="refresh()">Try again</button>
+            } @else {
+              <mat-icon class="state-icon">notifications_off</mat-icon>
+              <p>No notifications match these filters.</p>
+              <p class="muted small">
+                Reminders go out every day at the run time, on the reminder days set in
+                <a routerLink="/settings">Settings</a>.
+              </p>
+              <button mat-button type="button" (click)="resetFilters()">Reset filters</button>
+            }
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="onPage($event)"
+    showFirstLastButtons
+    aria-label="Select page of notifications"
+  />
+</section>

@@ -1,0 +1,214 @@
+<app-page-header
+  [heading]="isEdit() ? 'Edit client' : 'Add client'"
+  [subtitle]="isEdit() ? original()?.clientName : 'Enter the client\'s details and at least one service expiry date.'"
+/>
+
+@if (notFound()) {
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon">person_off</mat-icon>
+    <p>This client does not exist or has been deleted.</p>
+    <a mat-stroked-button routerLink="/clients">Back to clients</a>
+  </section>
+} @else if (loading()) {
+  <section class="panel empty-panel"><mat-spinner diameter="36" /></section>
+} @else {
+  <form class="panel form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (formError()) {
+      <div class="form-banner" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ formError() }}</span>
+      </div>
+    }
+
+    <h2 class="form-section-title">Client details</h2>
+    <div class="form-grid">
+      <mat-form-field class="span-2">
+        <mat-label>Client name</mat-label>
+        <input matInput formControlName="clientName" maxlength="200" required autocomplete="organization" />
+        @if (form.controls.clientName.invalid) {
+          <mat-error>{{ errorFor('clientName') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Area</mat-label>
+        <input matInput formControlName="area" maxlength="100" required [matAutocomplete]="areaAuto" autocomplete="off" />
+        <mat-autocomplete #areaAuto="matAutocomplete">
+          @for (area of areaOptions(); track area) {
+            <mat-option [value]="area">{{ area }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>e.g. GIDC Vatva</mat-hint>
+        @if (form.controls.area.invalid) {
+          <mat-error>{{ errorFor('area') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Phone number</mat-label>
+        <input matInput formControlName="phoneNumber" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" />
+        <mat-hint>{{ phonePreview() }}</mat-hint>
+        @if (form.controls.phoneNumber.invalid) {
+          <mat-error>{{ errorFor('phoneNumber') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field class="span-2">
+        <mat-label>Email address</mat-label>
+        <input matInput formControlName="emailAddress" type="email" maxlength="256" required autocomplete="email" />
+        @if (form.controls.emailAddress.invalid) {
+          <mat-error>{{ errorFor('emailAddress') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="form-grid">
+      <mat-form-field>
+        <mat-label>Client status</mat-label>
+        <mat-select formControlName="accountStatus">
+          @for (s of accountStatuses; track s.status) {
+            <mat-option [value]="s.status">{{ s.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ accountStatusHint() }}</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <h2 class="form-section-title">Service validity</h2>
+    <p class="muted small form-section-help">
+      Enter the “valid upto” date of each service the client holds. Leave a service empty if they don't hold it.
+      @if (values().accountStatus === 'Enquiry') {
+        Optional for an enquiry.
+      } @else {
+        At least one is required.
+      }
+    </p>
+
+    <div class="form-grid three">
+      @for (service of services; track service.type) {
+        @let control = form.controls[service.field];
+        @let hint = dateHints()[service.field];
+        <mat-form-field>
+          <mat-label>{{ service.type }} valid upto</mat-label>
+          <input
+            matInput
+            [matDatepicker]="picker"
+            [formControl]="control"
+            [min]="minDate"
+            [max]="maxDate"
+            placeholder="DD-MM-YYYY"
+            autocomplete="off"
+          />
+          @if (control.value) {
+            <button
+              mat-icon-button
+              matIconSuffix
+              type="button"
+              (click)="clearDate(service.field)"
+              [attr.aria-label]="'Clear ' + service.type + ' date'"
+              matTooltip="Clear"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+          <mat-datepicker-toggle matIconSuffix [for]="picker" />
+          <mat-datepicker #picker />
+          @if (control.invalid) {
+            <mat-error>{{ errorFor(service.field) }}</mat-error>
+          } @else if (hint) {
+            <mat-hint [class]="'days-' + hint.status">{{ hint.text }}</mat-hint>
+          } @else {
+            <mat-hint>{{ service.name }}</mat-hint>
+          }
+        </mat-form-field>
+      }
+    </div>
+
+    <h3 class="other-service-title">Other services <span class="muted small">(optional)</span></h3>
+    <p class="muted small form-section-help">Any other licences or services to be reminded about, e.g. Fire NOC, Factory Licence.</p>
+
+    <div formArrayName="otherServices" class="other-services">
+      @for (row of otherServices.controls; track row; let i = $index) {
+        @let hint = otherHints()[i];
+        <div class="other-row" [formGroupName]="i">
+          <mat-form-field>
+            <mat-label>Service name</mat-label>
+            <input matInput formControlName="serviceName" maxlength="100" required autocomplete="off" data-other-name />
+            @if (row.controls.serviceName.invalid) {
+              <mat-error>{{ otherErrorFor(i, 'serviceName') }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Valid upto</mat-label>
+            <input
+              matInput
+              [matDatepicker]="otherPicker"
+              formControlName="expiryDate"
+              [min]="minDate"
+              [max]="maxDate"
+              placeholder="DD-MM-YYYY"
+              autocomplete="off"
+            />
+            @if (row.controls.expiryDate.value) {
+              <button
+                mat-icon-button
+                matIconSuffix
+                type="button"
+                (click)="clearOtherDate(i)"
+                aria-label="Clear date"
+                matTooltip="Clear"
+              >
+                <mat-icon>close</mat-icon>
+              </button>
+            }
+            <mat-datepicker-toggle matIconSuffix [for]="otherPicker" />
+            <mat-datepicker #otherPicker />
+            @if (row.controls.expiryDate.invalid) {
+              <mat-error>{{ otherErrorFor(i, 'expiryDate') }}</mat-error>
+            } @else if (hint) {
+              <mat-hint [class]="'days-' + hint.status">{{ hint.text }}</mat-hint>
+            }
+          </mat-form-field>
+          <button
+            mat-icon-button
+            type="button"
+            class="remove-other"
+            (click)="removeOtherService(i)"
+            [attr.aria-label]="'Remove ' + (row.controls.serviceName.value || 'this service')"
+            matTooltip="Remove"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      }
+    </div>
+
+    @if (otherServices.length < maxOtherServices) {
+      <button mat-stroked-button type="button" class="add-other" (click)="addOtherService()">
+        <mat-icon>add</mat-icon>
+        {{ otherServices.length ? 'Add another service' : 'Add other service' }}
+      </button>
+    } @else {
+      <p class="muted small">A client can have at most {{ maxOtherServices }} other services.</p>
+    }
+
+    @if (showServiceError()) {
+      <div class="form-banner" role="alert">
+        <mat-icon>event_busy</mat-icon>
+        <span>Enter at least one service expiry date (CTE, CCA, CGWA or another service).</span>
+      </div>
+    }
+
+    <div class="form-actions">
+      <a mat-button [routerLink]="isEdit() && clientId() ? ['/clients', clientId()] : ['/clients']">Cancel</a>
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        @if (saving()) {
+          <mat-spinner diameter="18" class="button-spinner" />
+        } @else {
+          <mat-icon>save</mat-icon>
+        }
+        {{ isEdit() ? 'Save changes' : 'Add client' }}
+      </button>
+    </div>
+  </form>
+}

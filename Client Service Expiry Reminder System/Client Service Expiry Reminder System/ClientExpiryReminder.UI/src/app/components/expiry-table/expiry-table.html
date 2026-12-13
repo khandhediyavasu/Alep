@@ -1,0 +1,286 @@
+<section class="panel" aria-label="Expiry overview">
+  <div class="table-toolbar">
+    <mat-button-toggle-group
+      class="status-toggle"
+      [formControl]="filters.controls.status"
+      aria-label="Filter by status"
+      hideSingleSelectionIndicator
+    >
+      <mat-button-toggle value="All">All</mat-button-toggle>
+      <mat-button-toggle value="ExpiringSoon">Expiring Soon</mat-button-toggle>
+      <mat-button-toggle value="Expired">Expired</mat-button-toggle>
+      <mat-button-toggle value="Active">Active</mat-button-toggle>
+      <mat-button-toggle value="Enquiry">Enquiry</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <span class="toolbar-spacer"></span>
+
+    @if (showExport()) {
+      <button
+        mat-stroked-button
+        type="button"
+        [matMenuTriggerFor]="exportMenu"
+        [disabled]="exporting() !== null"
+        aria-label="Export this report"
+      >
+        @if (exporting()) {
+          <mat-spinner diameter="16" class="button-spinner" />
+        } @else {
+          <mat-icon>download</mat-icon>
+        }
+        Export
+      </button>
+      <mat-menu #exportMenu="matMenu" xPosition="before">
+        <button mat-menu-item type="button" (click)="export('Excel')">
+          <mat-icon>table_view</mat-icon>
+          <span>Excel (.xlsx)</span>
+        </button>
+        <button mat-menu-item type="button" (click)="export('Pdf')">
+          <mat-icon>picture_as_pdf</mat-icon>
+          <span>PDF</span>
+        </button>
+      </mat-menu>
+    }
+
+    <button mat-stroked-button type="button" (click)="toggleFilters()" [attr.aria-expanded]="filtersOpen()">
+      <mat-icon>filter_list</mat-icon>
+      Filters
+      @if (activeFilterCount()) {
+        <span class="count-pill">{{ activeFilterCount() }}</span>
+      }
+    </button>
+  </div>
+
+  @if (filtersOpen()) {
+    <form class="filter-grid" [formGroup]="filters" (submit)="$event.preventDefault()">
+      <mat-form-field>
+        <mat-label>Client name</mat-label>
+        <input matInput formControlName="clientName" autocomplete="off" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Area</mat-label>
+        <input matInput formControlName="area" [matAutocomplete]="areaAuto" autocomplete="off" />
+        <mat-autocomplete #areaAuto="matAutocomplete">
+          @for (area of areaOptions(); track area) {
+            <mat-option [value]="area">{{ area }}</mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Phone</mat-label>
+        <input matInput formControlName="phone" inputmode="tel" autocomplete="off" />
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Service</mat-label>
+        <mat-select formControlName="serviceType">
+          <mat-option [value]="null">All services</mat-option>
+          @for (service of serviceTypes; track service.type) {
+            <mat-option [value]="service.type">{{ service.type }} · {{ service.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (filters.controls.status.value !== 'Enquiry') {
+        <mat-form-field>
+          <mat-label>Client status</mat-label>
+          <mat-select formControlName="accountStatus">
+            <mat-option [value]="null">Any client status</mat-option>
+            @for (s of accountStatuses; track s.status) {
+              <mat-option [value]="s.status">{{ s.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+
+      <mat-form-field>
+        <mat-label>Expiry date range</mat-label>
+        <mat-date-range-input [rangePicker]="rangePicker" [min]="minDate" [max]="maxDate">
+          <input matStartDate formControlName="fromDate" placeholder="From" />
+          <input matEndDate formControlName="toDate" placeholder="To" />
+        </mat-date-range-input>
+        <mat-hint>DD-MM-YYYY – DD-MM-YYYY</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="rangePicker" />
+        <mat-date-range-picker #rangePicker />
+        @if (filters.controls.toDate.hasError('matEndDateInvalid')) {
+          <mat-error>'To' must be on or after 'From'.</mat-error>
+        } @else if (filters.controls.fromDate.invalid || filters.controls.toDate.invalid) {
+          <mat-error>Enter dates as DD-MM-YYYY (2000–2099).</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="filter-actions">
+        <button mat-button type="button" (click)="resetFilters()">
+          <mat-icon>restart_alt</mat-icon>
+          Reset
+        </button>
+      </div>
+    </form>
+  }
+
+  @if (enquiryMode()) {
+  <div class="table-wrap" [class.is-loading]="loading()">
+    <table
+      mat-table
+      [dataSource]="enquiries()"
+      matSort
+      [matSortActive]="sortActive()"
+      [matSortDirection]="sortDirection()"
+      matSortDisableClear
+      (matSortChange)="onSort($event)"
+      class="data-table"
+    >
+      <ng-container matColumnDef="clientName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
+        <td mat-cell *matCellDef="let c">
+          <a class="cell-link" [routerLink]="['/clients', c.id]">{{ c.clientName }}</a>
+          <div class="muted small">{{ viewport.isPhone() ? c.area : c.emailAddress }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="area">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Area</th>
+        <td mat-cell *matCellDef="let c">{{ c.area }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="phoneNumber">
+        <th mat-header-cell *matHeaderCellDef>Phone</th>
+        <td mat-cell *matCellDef="let c" class="nowrap">{{ c.phoneNumber | indianPhone }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="services">
+        <th mat-header-cell *matHeaderCellDef>Services</th>
+        <td mat-cell *matCellDef="let c">
+          @for (s of c.services; track $index) {
+            <span class="service-chip enquiry-service" [matTooltip]="'Valid upto ' + (s.expiryDate | dmyDate)">{{
+              serviceLabel(s)
+            }}</span>
+          } @empty {
+            <span class="muted small">No services yet</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef>Added on</th>
+        <td mat-cell *matCellDef="let c" class="nowrap">{{ c.createdAt.slice(0, 10) | dmyDate }}</td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="enquiryColumns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: enquiryColumns()"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="enquiryColumns().length">
+          <div class="table-state">
+            @if (loading()) {
+              <mat-spinner diameter="32" />
+            } @else if (error()) {
+              <mat-icon class="state-icon error">cloud_off</mat-icon>
+              <p>{{ error() }}</p>
+              <button mat-stroked-button type="button" (click)="refresh()">Try again</button>
+            } @else if (activeFilterCount()) {
+              <mat-icon class="state-icon">search_off</mat-icon>
+              <p>No enquiries match these filters.</p>
+              <button mat-button type="button" (click)="resetFilters()">Reset filters</button>
+            } @else {
+              <mat-icon class="state-icon">contact_support</mat-icon>
+              <p>No enquiries yet. Add a client with the client status “Enquiry”.</p>
+              <a mat-stroked-button routerLink="/clients/new">
+                <mat-icon>add</mat-icon>
+                Add client
+              </a>
+            }
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+  } @else {
+  <div class="table-wrap" [class.is-loading]="loading()">
+    <table
+      mat-table
+      [dataSource]="rows()"
+      matSort
+      [matSortActive]="sortActive()"
+      [matSortDirection]="sortDirection()"
+      matSortDisableClear
+      (matSortChange)="onSort($event)"
+      class="data-table"
+    >
+      <ng-container matColumnDef="clientName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Client</th>
+        <td mat-cell *matCellDef="let row">
+          <a class="cell-link" [routerLink]="['/clients', row.clientId]">{{ row.clientName }}</a>
+          @if (row.accountStatus && row.accountStatus !== 'Active') {
+            <span [class]="'account-chip account-' + row.accountStatus">{{ row.accountStatusLabel }}</span>
+          }
+          @if (viewport.isPhone()) {
+            <div class="muted small">{{ row.area }}</div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="area">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Area</th>
+        <td mat-cell *matCellDef="let row">{{ row.area }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="phoneNumber">
+        <th mat-header-cell *matHeaderCellDef>Phone</th>
+        <td mat-cell *matCellDef="let row" class="nowrap">{{ row.phoneNumber | indianPhone }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="serviceType">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Service</th>
+        <td mat-cell *matCellDef="let row">
+          <span class="service-chip" [matTooltip]="serviceName(row.serviceType)">{{ serviceLabel(row) }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="expiryDate">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Valid upto</th>
+        <td mat-cell *matCellDef="let row"><app-expiry-cell [expiry]="row" /></td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td mat-cell *matCellDef="let row"><app-status-badge [status]="row.status" [label]="row.statusLabel" /></td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns()"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="columns().length">
+          <div class="table-state">
+            @if (loading()) {
+              <mat-spinner diameter="32" />
+            } @else if (error()) {
+              <mat-icon class="state-icon error">cloud_off</mat-icon>
+              <p>{{ error() }}</p>
+              <button mat-stroked-button type="button" (click)="refresh()">Try again</button>
+            } @else {
+              <mat-icon class="state-icon">search_off</mat-icon>
+              <p>No services match these filters.</p>
+              <button mat-button type="button" (click)="resetFilters()">Reset filters</button>
+            }
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+  }
+
+  <mat-paginator
+    [length]="total()"
+    [pageIndex]="pageIndex()"
+    [pageSize]="pageSize()"
+    [pageSizeOptions]="pageSizeOptions"
+    (page)="onPage($event)"
+    showFirstLastButtons
+    [attr.aria-label]="enquiryMode() ? 'Select page of enquiries' : 'Select page of services'"
+  />
+</section>

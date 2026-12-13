@@ -1,0 +1,261 @@
+<app-page-header heading="Settings" subtitle="When reminders go out, and who gets them." />
+
+@if (loading() && !form.dirty) {
+  <section class="panel empty-panel"><mat-spinner diameter="36" /></section>
+} @else if (loadError()) {
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon error">cloud_off</mat-icon>
+    <p>{{ loadError() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">Try again</button>
+  </section>
+} @else {
+  <div class="settings-grid">
+    <form class="panel form-panel simple-settings" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      @if (formError()) {
+        <div class="form-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ formError() }}</span>
+        </div>
+      }
+
+      <!-- 1. When -->
+      <h2 class="form-section-title">1. When to remind</h2>
+
+      <div class="when-row">
+        <mat-slide-toggle formControlName="reminderEnabled">Send reminders automatically</mat-slide-toggle>
+        <span class="when-at" [class.muted]="!form.controls.reminderEnabled.value">
+          every day at
+          <mat-form-field class="time-field" subscriptSizing="dynamic">
+            <input matInput type="time" formControlName="runTime" required aria-label="Daily time" />
+          </mat-form-field>
+          India time
+        </span>
+      </div>
+      @if (form.controls.runTime.invalid) {
+        <p class="hint-error small">{{ errorFor('runTime') }}</p>
+      }
+
+      <p class="field-label">Remind before expiry</p>
+      <mat-chip-listbox
+        multiple
+        aria-label="Days before expiry"
+        [value]="form.controls.intervalDays.value"
+        (change)="setIntervals($event.value)"
+      >
+        @for (day of dayOptions(); track day) {
+          <mat-chip-option [value]="day">{{ dayLabel(day) }}</mat-chip-option>
+        }
+      </mat-chip-listbox>
+      @if (intervalError()) {
+        <p class="hint-error small">{{ intervalError() }}</p>
+      } @else {
+        <p class="muted small">Tap to choose. A reminder goes out on each chosen day.</p>
+      }
+
+      <!-- 2. Who -->
+      <h2 class="form-section-title section-gap">2. Who gets reminders</h2>
+
+      <table class="who-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th><mat-icon inline>mail</mat-icon> Email</th>
+            <th><mat-icon inline>notifications_active</mat-icon> Phone notification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">
+              Each client
+              <div class="muted small">Only about their own services</div>
+            </th>
+            <td><mat-checkbox formControlName="clientEmailEnabled" aria-label="Email each client" /></td>
+            <td><mat-checkbox formControlName="clientPushEnabled" aria-label="Phone notification to each client" /></td>
+          </tr>
+          <tr>
+            <th scope="row">
+              Admins
+              <div class="muted small">About every client</div>
+            </th>
+            <td><mat-checkbox formControlName="emailEnabled" aria-label="Email the admins" /></td>
+            <td><mat-checkbox formControlName="pushEnabled" aria-label="Phone notification to admins" /></td>
+          </tr>
+        </tbody>
+      </table>
+
+      @if (form.controls.clientPushEnabled.value) {
+        <p class="info-note small">
+          <mat-icon inline>info</mat-icon>
+          <span>
+            A client gets phone notifications after opening their personal link and tapping <b>Turn on</b>.
+            Find the link on each client's page.
+          </span>
+        </p>
+      }
+
+      @if (form.controls.emailEnabled.value) {
+        <mat-form-field class="full-width admin-emails">
+          <mat-label>Admin email addresses</mat-label>
+          <mat-chip-grid #recipientGrid formControlName="adminEmailRecipients" aria-label="Admin email addresses">
+            @for (email of form.controls.adminEmailRecipients.value; track email) {
+              <mat-chip-row (removed)="removeRecipient(email)">
+                {{ email }}
+                <button matChipRemove [attr.aria-label]="'Remove ' + email">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+            <input
+              type="email"
+              placeholder="name@company.com"
+              [matChipInputFor]="recipientGrid"
+              [matChipInputAddOnBlur]="true"
+              (matChipInputTokenEnd)="addRecipient($event)"
+              (input)="recipientError.set(null)"
+            />
+          </mat-chip-grid>
+          @if (recipientError()) {
+            <mat-hint class="hint-error">{{ recipientError() }}</mat-hint>
+          } @else {
+            <mat-hint>Press Enter after each address.</mat-hint>
+          }
+        </mat-form-field>
+      }
+
+      <!-- 3. Advanced -->
+      <mat-expansion-panel class="advanced" [expanded]="advancedHasError()">
+        <mat-expansion-panel-header>
+          <mat-panel-title>Advanced</mat-panel-title>
+        </mat-expansion-panel-header>
+        <div class="form-grid">
+          <mat-form-field>
+            <mat-label>Show as "Expiring soon" from</mat-label>
+            <input matInput type="number" formControlName="expiringSoonDays" min="1" max="365" required />
+            <span matTextSuffix>days before</span>
+            @if (form.controls.expiringSoonDays.invalid) {
+              <mat-error>{{ errorFor('expiringSoonDays') }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>Retry a failed reminder</mat-label>
+            <input matInput type="number" formControlName="maxRetryAttempts" min="0" max="10" required />
+            <span matTextSuffix>times</span>
+            @if (form.controls.maxRetryAttempts.invalid) {
+              <mat-error>{{ errorFor('maxRetryAttempts') }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </mat-expansion-panel>
+
+      <div class="form-actions">
+        <button mat-button type="button" (click)="discard()" [disabled]="!form.dirty || saving()">Cancel</button>
+        <button mat-flat-button type="submit" [disabled]="saving() || !form.dirty">
+          @if (saving()) {
+            <mat-spinner diameter="18" class="button-spinner" />
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          Save
+        </button>
+      </div>
+    </form>
+
+    <!-- Status -->
+    <aside class="panel status-panel" aria-label="Reminder status">
+      <div class="status-panel-header">
+        <h2 class="form-section-title">Status</h2>
+        <button mat-icon-button type="button" (click)="loadStatus()" matTooltip="Refresh" aria-label="Refresh status">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+
+      @if (status(); as s) {
+        <ul class="status-lines">
+          <li>
+            @if (s.reminderEnabled) {
+              <mat-icon class="ok-text">check_circle</mat-icon>
+              <span>Next reminders: <b>{{ s.nextRunAt ? formatTimestamp(s.nextRunAt) : '—' }}</b></span>
+            } @else {
+              <mat-icon class="warn-text">pause_circle</mat-icon>
+              <span>Automatic reminders are paused</span>
+            }
+          </li>
+          <li>
+            @if (s.emailConfigured && !s.emailSavedToFolder) {
+              <mat-icon class="ok-text">check_circle</mat-icon>
+              <span>Email is ready</span>
+            } @else if (s.emailSavedToFolder) {
+              <mat-icon class="warn-text">warning</mat-icon>
+              <span>Email is in test mode (saved, not sent)</span>
+            } @else {
+              <mat-icon class="warn-text">warning</mat-icon>
+              <span>Email is not set up on the server</span>
+            }
+          </li>
+          <li>
+            @if (s.pushConfigured) {
+              <mat-icon class="ok-text">check_circle</mat-icon>
+              <span>
+                Phone notifications are ready ·
+                {{ s.clientsWithPush }} {{ s.clientsWithPush === 1 ? 'client' : 'clients' }},
+                {{ s.activeDevices }} admin {{ s.activeDevices === 1 ? 'device' : 'devices' }}
+              </span>
+            } @else {
+              <mat-icon class="warn-text">warning</mat-icon>
+              <span>Phone notifications are not set up on the server</span>
+            }
+          </li>
+          @if (s.pendingRetries) {
+            <li>
+              <mat-icon class="warn-text">error</mat-icon>
+              <a routerLink="/notifications" [queryParams]="{ status: 'Failed' }">{{ s.pendingRetries }} failed, will retry</a>
+            </li>
+          }
+        </ul>
+
+        @if (s.lastRun; as run) {
+          <p class="muted small">
+            Last run {{ formatTimestamp(run.finishedAt) }}:
+            @if (run.error) {
+              {{ run.error }}
+            } @else {
+              {{ run.sent }} sent, {{ run.failed }} failed.
+            }
+          </p>
+        }
+      } @else {
+        <p class="muted small">Status is not available right now.</p>
+      }
+
+      <div class="status-actions">
+        <button mat-flat-button type="button" (click)="runNow()" [disabled]="running()">
+          @if (running()) {
+            <mat-spinner diameter="18" class="button-spinner" />
+          } @else {
+            <mat-icon>send</mat-icon>
+          }
+          Send due reminders now
+        </button>
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="sendTestEmail()"
+          [disabled]="testing() || !status()?.emailConfigured || !form.controls.adminEmailRecipients.value.length"
+        >
+          @if (testing()) {
+            <mat-spinner diameter="18" class="button-spinner" />
+          } @else {
+            <mat-icon>mail</mat-icon>
+          }
+          Send test email to admins
+        </button>
+        <a mat-button routerLink="/notifications">
+          <mat-icon>history</mat-icon>
+          See sent reminders
+        </a>
+      </div>
+    </aside>
+
+    <app-devices-panel (changed)="loadStatus()" />
+  </div>
+}

@@ -1,0 +1,27 @@
+From: Client Expiry Reminder <reminders@example.com>
+Date: Fri, 11 Dec 2026 16:41:32 +0530
+Subject: Expiry Reminder: Shree Ganesh Chemicals =?utf-8?b?4oCT?= CCA service
+ expires in 15 days (26-12-2026)
+Message-Id: <KAV9RMH32VU4.VYNL2G9XQR13@ifour-66>
+To: admin@example.com, owner@example.com
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="=-Wna0hgMnRfVeKtDiQMMEuA=="
+
+--=-Wna0hgMnRfVeKtDiQMMEuA==
+Content-Type: text/plain; charset=utf-8
+
+Shree Ganesh Chemicals – CCA service expires in 15 days (26-12-2026).
+--=-Wna0hgMnRfVeKtDiQMMEuA==
+Content-Type: text/html; charset=utf-8
+
+<p style="font-size:15px">Shree Ganesh Chemicals – CCA service expires in 15 days (26-12-2026).</p>
+<table cellpadding="6" style="border-collapse:collapse;font-size:14px">
+  <tr><td><b>Client</b></td><td>Shree Ganesh Chemicals</td></tr>
+  <tr><td><b>Area</b></td><td>Ankleshwar GIDC</td></tr>
+  <tr><td><b>Phone</b></td><td>+91 90000 00002</td></tr>
+  <tr><td><b>Email</b></td><td>ganesh.chemicals@example.com</td></tr>
+  <tr><td><b>Service</b></td><td>CCA – Consolidated Consent &amp; Authorisation</td></tr>
+  <tr><td><b>Valid up to</b></td><td>26-12-2026</td></tr>
+</table>
+<p style="color:#666;font-size:12px">Sent automatically by Client Expiry Reminder.</p>
+--=-Wna0hgMnRfVeKtDiQMMEuA==--
