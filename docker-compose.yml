@@ -41,11 +41,14 @@ services:
     environment:
       ACCEPT_EULA: "Y"
       MSSQL_PID: ${MSSQL_PID:-Express}
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Alep_Sa_7vK9pQ2xN4!}
       MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
       TZ: ${TZ:-Asia/Kolkata}
     volumes:
       - mssql-data:/var/opt/mssql
+    ports:
+      # Published for developer access. Restrict port 1433 with the server firewall.
+      - "${DB_BIND_ADDRESS:-0.0.0.0}:${DB_PORT:-1433}:1433"
     networks:
       - backend
     healthcheck:
@@ -73,10 +76,10 @@ services:
       db:
         condition: service_healthy
     environment:
-      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:-Alep_Sa_7vK9pQ2xN4!}
       APP_DB_NAME: ${APP_DB_NAME:-ClientExpiryReminder}
       APP_DB_USER: ${APP_DB_USER:-reminder_app}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-Alep_App_8mR3wT6yH2!}
     networks:
       - backend
     entrypoint: ["/bin/bash", "-ec"]
@@ -139,11 +142,11 @@ services:
       TZ: ${TZ:-Asia/Kolkata}
 
       ConnectionStrings__DefaultConnection: >-
-        Server=db,1433;Database=${APP_DB_NAME:-ClientExpiryReminder};User Id=${APP_DB_USER:-reminder_app};Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=False;Connection Timeout=60;
+        Server=db,1433;Database=${APP_DB_NAME:-ClientExpiryReminder};User Id=${APP_DB_USER:-reminder_app};Password=${APP_DB_PASSWORD:-Alep_App_8mR3wT6yH2!};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=False;Connection Timeout=60;
       Database__MigrateOnStartup: "true"
       Database__SeedSampleData: "false"
 
-      App__PublicUrl: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
+      App__PublicUrl: ${PUBLIC_URL:-http://localhost:8320}
       App__TimeZone: ${APP_TIMEZONE:-Asia/Kolkata}
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
 
