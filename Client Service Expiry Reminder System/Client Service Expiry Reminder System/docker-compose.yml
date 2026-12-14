@@ -1,0 +1,216 @@
+# =============================================================================
+# Client Service Expiry Reminder System - production stack
+#
+# Isolation from the other stacks on this server (fariahmoments, powertools, ...):
+#   * own compose project "alep-reminder": every container, network and volume
+#     name starts with alep-reminder, so nothing is shared or overwritten
+#   * own SQL Server container on a private, internal-only network (no host port,
+#     no internet access); the existing MySQL containers are not touched
+#   * only one host port, bound to 127.0.0.1 (default 8320, unused on the server):
+#     put your host reverse proxy (nginx + TLS) in front of it
+#   * memory limits and log rotation so this stack cannot starve the others
+#
+# First deployment (in this folder on the server):
+#   cp .env.example .env      # then fill in the passwords and URLs
+#   docker compose build
+#   docker compose up -d
+#   docker compose ps         # all services "healthy", db-init "exited (0)"
+#
+# Update after a code change:
+#   docker compose build && docker compose up -d
+#
+# Always run docker compose from this folder (or pass -p alep-reminder), never
+# "docker compose down -v" unless you mean to delete the database volume.
+# =============================================================================
+
+name: alep-reminder
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  # ---------------------------------------------------------------------------
+  # SQL Server (the API uses EF Core SqlServer, so MySQL is not an option).
+  # Express edition is free for production use (10 GB per database).
+  # ---------------------------------------------------------------------------
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    hostname: alep-reminder-db
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: ${MSSQL_PID:-Express}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      MSSQL_MEMORY_LIMIT_MB: ${MSSQL_MEMORY_LIMIT_MB:-2048}
+      TZ: ${TZ:-Asia/Kolkata}
+    volumes:
+      - mssql-data:/var/opt/mssql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "SQLCMDPASSWORD=\"$$MSSQL_SA_PASSWORD\" /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -C -b -Q \"SELECT 1\" > /dev/null || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    stop_grace_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: ${DB_MEMORY_LIMIT:-3g}
+    logging: *default-logging
+
+  # ---------------------------------------------------------------------------
+  # One-shot job: creates the database and a dedicated application login
+  # (the API never uses "sa"). Safe to run on every "up": it only creates what
+  # is missing and re-applies APP_DB_PASSWORD, so changing it in .env rotates it.
+  # ---------------------------------------------------------------------------
+  db-init:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      APP_DB_NAME: ${APP_DB_NAME:-ClientExpiryReminder}
+      APP_DB_USER: ${APP_DB_USER:-reminder_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+    networks:
+      - backend
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        cat > /tmp/init.sql <<'SQL'
+        SET NOCOUNT ON;
+        IF DB_ID(N'$$(DbName)') IS NULL
+        BEGIN
+            CREATE DATABASE [$$(DbName)];
+            PRINT 'Database $$(DbName) created.';
+        END
+        GO
+        IF EXISTS (SELECT 1 FROM sys.databases WHERE name = N'$$(DbName)' AND is_read_committed_snapshot_on = 0)
+            ALTER DATABASE [$$(DbName)] SET READ_COMMITTED_SNAPSHOT ON WITH ROLLBACK IMMEDIATE;
+        GO
+        IF SUSER_ID(N'$$(DbUser)') IS NULL
+        BEGIN
+            CREATE LOGIN [$$(DbUser)] WITH PASSWORD = N'$$(DbPassword)', CHECK_POLICY = ON, DEFAULT_DATABASE = [$$(DbName)];
+            PRINT 'Login $$(DbUser) created.';
+        END
+        ELSE
+            ALTER LOGIN [$$(DbUser)] WITH PASSWORD = N'$$(DbPassword)';
+        GO
+        USE [$$(DbName)];
+        GO
+        IF USER_ID(N'$$(DbUser)') IS NULL
+            CREATE USER [$$(DbUser)] FOR LOGIN [$$(DbUser)];
+        -- db_owner: the API applies its EF Core migrations at start-up.
+        ALTER ROLE db_owner ADD MEMBER [$$(DbUser)];
+        PRINT 'Database ready for $$(DbUser).';
+        GO
+        SQL
+        /opt/mssql-tools18/bin/sqlcmd -S db -U sa -C -b -I -l 60 \
+          -v DbName="$$APP_DB_NAME" DbUser="$$APP_DB_USER" DbPassword="$$APP_DB_PASSWORD" \
+          -i /tmp/init.sql
+    logging: *default-logging
+
+  # ---------------------------------------------------------------------------
+  # ASP.NET Core API (+ daily reminder background job).
+  # Run exactly one replica: the reminder scheduler is in-process.
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api
+    image: alep-reminder-api:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      # Trust X-Forwarded-Proto/For from the nginx in front, so HTTPS is detected.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      TZ: ${TZ:-Asia/Kolkata}
+
+      ConnectionStrings__DefaultConnection: >-
+        Server=db,1433;Database=${APP_DB_NAME:-ClientExpiryReminder};User Id=${APP_DB_USER:-reminder_app};Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env};Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=False;Connection Timeout=60;
+      Database__MigrateOnStartup: "true"
+      Database__SeedSampleData: "false"
+
+      App__PublicUrl: ${PUBLIC_URL:?Set PUBLIC_URL in .env}
+      App__TimeZone: ${APP_TIMEZONE:-Asia/Kolkata}
+      Swagger__Enabled: ${SWAGGER_ENABLED:-false}
+
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-587}
+      Smtp__Security: ${SMTP_SECURITY:-Auto}
+      Smtp__UserName: ${SMTP_USERNAME:-}
+      Smtp__Password: ${SMTP_PASSWORD:-}
+      Smtp__FromAddress: ${SMTP_FROM_ADDRESS:-}
+      Smtp__FromName: ${SMTP_FROM_NAME:-ALEP Environmental Services}
+
+      Firebase__CredentialsPath: ${FIREBASE_CREDENTIALS_PATH:-}
+      Firebase__ProjectId: ${FIREBASE_PROJECT_ID:-}
+      Firebase__Web__ApiKey: ${FIREBASE_WEB_API_KEY:-}
+      Firebase__Web__AuthDomain: ${FIREBASE_WEB_AUTH_DOMAIN:-}
+      Firebase__Web__ProjectId: ${FIREBASE_WEB_PROJECT_ID:-}
+      Firebase__Web__MessagingSenderId: ${FIREBASE_WEB_MESSAGING_SENDER_ID:-}
+      Firebase__Web__AppId: ${FIREBASE_WEB_APP_ID:-}
+      Firebase__Web__VapidKey: ${FIREBASE_WEB_VAPID_KEY:-}
+    volumes:
+      - api-logs:/app/logs
+      # Firebase service-account key: put it in ./secrets/ (readable by UID 1654).
+      - ./secrets:/app/secrets:ro
+    networks:
+      - backend    # reaches the database
+      - frontend   # reached by nginx; outbound internet for SMTP and Firebase
+    deploy:
+      resources:
+        limits:
+          memory: ${API_MEMORY_LIMIT:-1g}
+    logging: *default-logging
+
+  # ---------------------------------------------------------------------------
+  # nginx: Angular app + reverse proxy to the API. The only published port.
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+    image: alep-reminder-web:latest
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8320}:80"
+    networks:
+      - frontend
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+    logging: *default-logging
+
+networks:
+  # Database network: internal only, no route to the internet or the host.
+  backend:
+    name: alep-reminder-backend
+    internal: true
+  frontend:
+    name: alep-reminder-frontend
+
+volumes:
+  mssql-data:
+    name: alep-reminder-mssql-data
+  api-logs:
+    name: alep-reminder-api-logs

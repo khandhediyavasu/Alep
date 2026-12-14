@@ -5,6 +5,8 @@
 
 # dotenv files
 .env
+# Docker deployment template (no secrets) - overrides the repo root's ".env*" rule
+!.env.example
 
 # User-specific files
 *.rsuser

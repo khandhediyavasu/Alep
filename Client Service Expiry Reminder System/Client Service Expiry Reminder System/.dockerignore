@@ -1,0 +1,33 @@
+# Keep the build context small and free of secrets.
+.git
+.gitignore
+.vs
+.vscode
+.claude
+**/.vscode
+
+# Build output and dependencies (rebuilt inside the image)
+**/bin
+**/obj
+**/node_modules
+**/.angular
+**/dist
+**/coverage
+**/TestResults
+
+# Runtime data and secrets
+**/logs
+**/mail-pickup
+secrets
+.env
+.env.*
+**/appsettings.Development.json
+**/*.user
+
+# Not needed in the images
+ClientExpiryReminder.Tests
+Documentation
+Database
+docker-compose*.yml
+Dockerfile
+**/*.md
