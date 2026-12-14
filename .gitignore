@@ -20,6 +20,11 @@ secrets/
 appsettings.Development.json
 *.env
 .env*
+!.env.example
+
+# Runtime output
+**/logs/
+**/mail-pickup/
 
 # OS junk
 Thumbs.db

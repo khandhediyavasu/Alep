@@ -7,7 +7,7 @@
 #   web  - nginx serving the Angular build and proxying /api, /health, /swagger
 #          to the api container (same origin, so no CORS is needed)
 #
-# Build context: this folder (the one holding ClientExpiryReminder.slnx).
+# Build context: repository root. Application sources are in the nested project folder.
 # =============================================================================
 
 # -----------------------------------------------------------------------------
@@ -19,10 +19,10 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS api-build
 WORKDIR /src
 
 # Restore first so the package layer is cached until the .csproj changes.
-COPY ClientExpiryReminder.API/ClientExpiryReminder.API.csproj ClientExpiryReminder.API/
+COPY ["Client Service Expiry Reminder System/Client Service Expiry Reminder System/ClientExpiryReminder.API/ClientExpiryReminder.API.csproj", "ClientExpiryReminder.API/"]
 RUN dotnet restore ClientExpiryReminder.API/ClientExpiryReminder.API.csproj
 
-COPY ClientExpiryReminder.API/ ClientExpiryReminder.API/
+COPY ["Client Service Expiry Reminder System/Client Service Expiry Reminder System/ClientExpiryReminder.API/", "ClientExpiryReminder.API/"]
 RUN dotnet publish ClientExpiryReminder.API/ClientExpiryReminder.API.csproj \
         --configuration Release \
         --no-restore \
@@ -69,10 +69,10 @@ ENTRYPOINT ["dotnet", "ClientExpiryReminder.API.dll"]
 FROM node:24-bookworm-slim AS ui-build
 WORKDIR /src
 
-COPY ClientExpiryReminder.UI/package.json ClientExpiryReminder.UI/package-lock.json ./
+COPY ["Client Service Expiry Reminder System/Client Service Expiry Reminder System/ClientExpiryReminder.UI/package.json", "Client Service Expiry Reminder System/Client Service Expiry Reminder System/ClientExpiryReminder.UI/package-lock.json", "./"]
 RUN npm ci --no-audit --no-fund
 
-COPY ClientExpiryReminder.UI/ ./
+COPY ["Client Service Expiry Reminder System/Client Service Expiry Reminder System/ClientExpiryReminder.UI/", "./"]
 RUN npx ng build --configuration production
 
 # -----------------------------------------------------------------------------

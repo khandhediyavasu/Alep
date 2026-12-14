@@ -10,10 +10,8 @@
 #     put your host reverse proxy (nginx + TLS) in front of it
 #   * memory limits and log rotation so this stack cannot starve the others
 #
-# First deployment (in this folder on the server):
-#   cp .env.example .env      # then fill in the passwords and URLs
-#   docker compose build
-#   docker compose up -d
+# First deployment (from the repository root):
+#   docker-compose up -d --build
 #   docker compose ps         # all services "healthy", db-init "exited (0)"
 #
 # Update after a code change:
@@ -192,7 +190,7 @@ services:
       api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${WEB_PORT:-8320}:80"
+      - "${BIND_ADDRESS:-0.0.0.0}:${WEB_PORT:-8320}:80"
     networks:
       - frontend
     deploy:
