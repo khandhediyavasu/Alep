@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 -50 264 264" width="64" height="64">
+  <!-- Browser tab icon: the company leaf logo (company-logo.svg) centred on a square, without the ® mark. -->
+  <path fill="#2f5d34" d="M6 152 C 10 112, 34 64, 84 30 L 108 50 C 78 74, 60 112, 56 152 Q 31 158 6 152 Z"/>
+  <path fill="#3aa346" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke"
+        d="M66 30 C 92 4, 130 0, 156 22 C 190 52, 214 104, 264 132 C 228 140, 192 122, 164 92 C 140 66, 118 50, 98 48 C 84 47, 72 52, 62 60 C 56 48, 58 38, 66 30 Z"/>
+</svg>

@@ -45,7 +45,7 @@ public class FirebaseWebOptions
     {
         var missing = new List<string>();
         if (string.IsNullOrWhiteSpace(ApiKey)) missing.Add("Firebase:Web:ApiKey");
-        if (string.IsNullOrWhiteSpace(ProjectId ?? fallbackProjectId)) missing.Add("Firebase:Web:ProjectId");
+        if (string.IsNullOrWhiteSpace(ProjectId) && string.IsNullOrWhiteSpace(fallbackProjectId)) missing.Add("Firebase:Web:ProjectId");
         if (string.IsNullOrWhiteSpace(MessagingSenderId)) missing.Add("Firebase:Web:MessagingSenderId");
         if (string.IsNullOrWhiteSpace(AppId)) missing.Add("Firebase:Web:AppId");
         if (string.IsNullOrWhiteSpace(VapidKey)) missing.Add("Firebase:Web:VapidKey");

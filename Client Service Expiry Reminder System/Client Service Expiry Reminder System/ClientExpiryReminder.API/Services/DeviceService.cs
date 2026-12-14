@@ -74,8 +74,8 @@ public class DeviceService(
             Enabled = reason is null,
             Reason = reason,
             ApiKey = web.ApiKey,
-            AuthDomain = web.AuthDomain,
-            ProjectId = web.ProjectId ?? options.ProjectId,
+            AuthDomain = string.IsNullOrWhiteSpace(web.AuthDomain) ? null : web.AuthDomain,
+            ProjectId = string.IsNullOrWhiteSpace(web.ProjectId) ? options.ProjectId : web.ProjectId,
             MessagingSenderId = web.MessagingSenderId,
             AppId = web.AppId,
             VapidKey = web.VapidKey
