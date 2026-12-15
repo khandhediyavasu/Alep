@@ -10,7 +10,7 @@ public class NotificationLogConfiguration : IEntityTypeConfiguration<Notificatio
     {
         builder.ToTable("NotificationLogs", t =>
         {
-            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual')");
+            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary')");
             t.HasCheckConstraint("CK_NotificationLogs_ServiceType", "[ServiceType] IN ('CTE', 'CCA', 'CGWA', 'Other')");
             t.HasCheckConstraint("CK_NotificationLogs_NotificationChannel",
                 "[NotificationChannel] IN ('Push', 'Email', 'ClientEmail', 'ClientPush')");

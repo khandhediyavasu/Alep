@@ -93,7 +93,50 @@
         </p>
       }
 
-      @if (form.controls.emailEnabled.value) {
+      <!-- 3. Inquiry summary -->
+      <h2 class="form-section-title section-gap">3. Weekly inquiry summary</h2>
+
+      <div class="when-row">
+        <mat-slide-toggle formControlName="inquirySummaryEnabled">Send admins an inquiry summary</mat-slide-toggle>
+        <span class="when-at" [class.muted]="!form.controls.inquirySummaryEnabled.value">
+          every
+          <mat-form-field class="day-field" subscriptSizing="dynamic">
+            <mat-select formControlName="inquirySummaryDay" aria-label="Day of the week">
+              @for (day of weekDays; track day) {
+                <mat-option [value]="day">{{ day }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          at {{ form.controls.runTime.value }} India time
+        </span>
+      </div>
+      <p class="muted small">
+        Open inquiries, follow-ups due that week (overdue first) and confirmed inquiries waiting to become clients.
+      </p>
+
+      <table class="who-table" [class.muted]="!form.controls.inquirySummaryEnabled.value">
+        <thead>
+          <tr>
+            <th></th>
+            <th><mat-icon inline>mail</mat-icon> Email</th>
+            <th><mat-icon inline>notifications_active</mat-icon> Phone notification</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">
+              Admins
+              <div class="muted small">Inquiry summary</div>
+            </th>
+            <td><mat-checkbox formControlName="inquiryEmailEnabled" aria-label="Email the inquiry summary to admins" /></td>
+            <td>
+              <mat-checkbox formControlName="inquiryPushEnabled" aria-label="Inquiry summary as a phone notification to admins" />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      @if (adminEmailsNeeded()) {
         <mat-form-field class="full-width admin-emails">
           <mat-label>Admin email addresses</mat-label>
           <mat-chip-grid #recipientGrid formControlName="adminEmailRecipients" aria-label="Admin email addresses">
@@ -117,12 +160,12 @@
           @if (recipientError()) {
             <mat-hint class="hint-error">{{ recipientError() }}</mat-hint>
           } @else {
-            <mat-hint>Press Enter after each address.</mat-hint>
+            <mat-hint>Reminder and inquiry summary emails go here. Press Enter after each address.</mat-hint>
           }
         </mat-form-field>
       }
 
-      <!-- 3. Advanced -->
+      <!-- Advanced -->
       <mat-expansion-panel class="advanced" [expanded]="advancedHasError()">
         <mat-expansion-panel-header>
           <mat-panel-title>Advanced</mat-panel-title>
@@ -181,6 +224,15 @@
             }
           </li>
           <li>
+            @if (s.inquirySummaryEnabled) {
+              <mat-icon class="ok-text">check_circle</mat-icon>
+              <span>Next inquiry summary: <b>{{ s.inquirySummaryNextAt ? formatTimestamp(s.inquirySummaryNextAt) : '—' }}</b></span>
+            } @else {
+              <mat-icon class="warn-text">pause_circle</mat-icon>
+              <span>Weekly inquiry summary is off</span>
+            }
+          </li>
+          <li>
             @if (s.emailConfigured && !s.emailSavedToFolder) {
               <mat-icon class="ok-text">check_circle</mat-icon>
               <span>Email is ready</span>
@@ -235,6 +287,14 @@
             <mat-icon>send</mat-icon>
           }
           Send due reminders now
+        </button>
+        <button mat-stroked-button type="button" (click)="sendInquirySummary()" [disabled]="sendingSummary()">
+          @if (sendingSummary()) {
+            <mat-spinner diameter="18" class="button-spinner" />
+          } @else {
+            <mat-icon>contact_phone</mat-icon>
+          }
+          Send inquiry summary now
         </button>
         <button
           mat-stroked-button

@@ -1,7 +1,21 @@
 import { ServiceType } from './client.models';
 
-/** Manual: sent by hand from a client's page ("Send reminder email"). */
-export type NotificationType = 'Reminder' | 'Test' | 'Manual';
+/**
+ * Manual: sent by hand from a client's page ("Send reminder email").
+ * InquirySummary: the weekly inquiry summary to admins.
+ */
+export type NotificationType = 'Reminder' | 'Test' | 'Manual' | 'InquirySummary';
+
+export type WeekDay = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
+export const WEEK_DAYS: readonly WeekDay[] = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
 export type NotificationChannel = 'Push' | 'Email' | 'ClientEmail' | 'ClientPush';
 export type DeliveryStatus = 'Pending' | 'Sent' | 'Failed';
 
@@ -69,6 +83,23 @@ export interface ReminderSettings {
   adminEmailRecipients: string[];
   clientEmailEnabled: boolean;
   clientPushEnabled: boolean;
+  /** Weekly summary of open inquiries and follow-ups, to admins. */
+  inquirySummaryEnabled: boolean;
+  /** Goes out on this day at `runTime`. */
+  inquirySummaryDay: WeekDay;
+  inquiryEmailEnabled: boolean;
+  inquiryPushEnabled: boolean;
+}
+
+/** POST /api/notifications/inquiry-summary. */
+export interface InquirySummaryResult {
+  sent: number;
+  failed: number;
+  nothingToReport: boolean;
+  headline: string | null;
+  channelsUsed: string[];
+  channelsSkipped: string[];
+  message: string;
 }
 
 /** Result of one reminder pass (POST /api/notifications/run-now). */
@@ -107,6 +138,10 @@ export interface ReminderStatus {
   /** Clients with at least one device turned on through their sign-up link. */
   clientsWithPush: number;
   pendingRetries: number;
+  inquirySummaryEnabled: boolean;
+  /** ISO with the India offset; null when the weekly summary is off. */
+  inquirySummaryNextAt: string | null;
+  inquirySummaryLastSentDate: string | null;
 }
 
 /** "7 days before expiry" / "1 day before expiry" / "On the expiry date". */

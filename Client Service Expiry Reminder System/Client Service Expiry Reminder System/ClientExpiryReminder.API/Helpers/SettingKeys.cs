@@ -18,6 +18,11 @@ public static class SettingKeys
     public const string AdminEmailRecipients = "Notification.AdminEmailRecipients";
     public const string ClientEmailEnabled = "Notification.ClientEmailEnabled";
     public const string ClientPushEnabled = "Notification.ClientPushEnabled";
+    public const string InquirySummaryEnabled = "Inquiry.SummaryEnabled";
+    public const string InquirySummaryDay = "Inquiry.SummaryDay";
+    public const string InquiryEmailEnabled = "Inquiry.EmailEnabled";
+    public const string InquiryPushEnabled = "Inquiry.PushEnabled";
+    public const string InquirySummaryLastSentDate = "Inquiry.SummaryLastSentDate";
 
     public sealed record SettingDefinition(string Name, string DefaultValue, string Description);
 
@@ -34,6 +39,11 @@ public static class SettingKeys
         new(AdminEmailRecipients, "", "Comma-separated admin e-mail addresses for reminders."),
         new(ClientEmailEnabled, "false", "Also e-mail the reminder directly to the client."),
         new(ClientPushEnabled, "true", "Push the reminder to the client's own devices (turned on through their sign-up link)."),
+        new(InquirySummaryEnabled, "true", "Send admins a weekly summary of open inquiries and follow-ups."),
+        new(InquirySummaryDay, "Monday", "Day of the week the inquiry summary goes out, at the reminder run time."),
+        new(InquiryEmailEnabled, "true", "E-mail the weekly inquiry summary to the admin recipients."),
+        new(InquiryPushEnabled, "true", "Push the weekly inquiry summary to admin devices."),
+        new(InquirySummaryLastSentDate, "", "System-managed: date the last weekly inquiry summary went out. Do not edit."),
     ];
 
     public static string DefaultFor(string name) =>

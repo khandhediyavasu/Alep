@@ -49,7 +49,12 @@ public partial class ReminderSettingsService(
             AdminEmailRecipients = ReminderService.ParseEmailList(
                 await settings.GetStringAsync(SettingKeys.AdminEmailRecipients, cancellationToken)),
             ClientEmailEnabled = await settings.GetBoolAsync(SettingKeys.ClientEmailEnabled, cancellationToken),
-            ClientPushEnabled = await settings.GetBoolAsync(SettingKeys.ClientPushEnabled, cancellationToken)
+            ClientPushEnabled = await settings.GetBoolAsync(SettingKeys.ClientPushEnabled, cancellationToken),
+            InquirySummaryEnabled = await settings.GetBoolAsync(SettingKeys.InquirySummaryEnabled, cancellationToken),
+            InquirySummaryDay = InquirySummarySchedule.ParseDay(
+                await settings.GetStringAsync(SettingKeys.InquirySummaryDay, cancellationToken)).ToString(),
+            InquiryEmailEnabled = await settings.GetBoolAsync(SettingKeys.InquiryEmailEnabled, cancellationToken),
+            InquiryPushEnabled = await settings.GetBoolAsync(SettingKeys.InquiryPushEnabled, cancellationToken)
         };
     }
 
@@ -82,6 +87,12 @@ public partial class ReminderSettingsService(
             errors["adminEmailRecipients"] = [$"Enter at most {MaxRecipients} recipients."];
         else if (dto.EmailEnabled && recipients.Count == 0)
             errors["adminEmailRecipients"] = ["Add at least one recipient, or turn admin email off."];
+        else if (dto.InquirySummaryEnabled && dto.InquiryEmailEnabled && recipients.Count == 0)
+            errors["adminEmailRecipients"] = ["Add at least one recipient, or turn the inquiry summary email off."];
+
+        if (!Enum.TryParse<DayOfWeek>(dto.InquirySummaryDay?.Trim(), ignoreCase: true, out var summaryDay)
+            || !Enum.IsDefined(summaryDay) || int.TryParse(dto.InquirySummaryDay, out _))
+            errors["inquirySummaryDay"] = ["Choose a day of the week, e.g. Monday."];
 
         if (!ReminderSchedule.TryParseRunTime(dto.RunTime, out var runTime))
             errors["runTime"] = ["Enter the run time as HH:mm (24-hour), e.g. 09:00."];
@@ -100,7 +111,11 @@ public partial class ReminderSettingsService(
             [SettingKeys.EmailEnabled] = Bool(dto.EmailEnabled),
             [SettingKeys.AdminEmailRecipients] = string.Join(",", recipients),
             [SettingKeys.ClientEmailEnabled] = Bool(dto.ClientEmailEnabled),
-            [SettingKeys.ClientPushEnabled] = Bool(dto.ClientPushEnabled)
+            [SettingKeys.ClientPushEnabled] = Bool(dto.ClientPushEnabled),
+            [SettingKeys.InquirySummaryEnabled] = Bool(dto.InquirySummaryEnabled),
+            [SettingKeys.InquirySummaryDay] = summaryDay.ToString(),
+            [SettingKeys.InquiryEmailEnabled] = Bool(dto.InquiryEmailEnabled),
+            [SettingKeys.InquiryPushEnabled] = Bool(dto.InquiryPushEnabled)
         }, cancellationToken);
 
         return await GetAsync(cancellationToken);
@@ -121,6 +136,12 @@ public partial class ReminderSettingsService(
         var next = ReminderSchedule.NextRunAt(localNow, runTime, lastRunDate, enabled);
         var smtp = smtpOptions.Value;
 
+        var summaryEnabled = await settings.GetBoolAsync(SettingKeys.InquirySummaryEnabled, cancellationToken);
+        var summaryDay = InquirySummarySchedule.ParseDay(await settings.GetStringAsync(SettingKeys.InquirySummaryDay, cancellationToken));
+        var summaryLastSent = ReminderSchedule.ParseLastRunDate(
+            await settings.GetStringAsync(SettingKeys.InquirySummaryLastSentDate, cancellationToken));
+        var summaryNext = InquirySummarySchedule.NextAt(localNow, summaryDay, runTime, summaryLastSent, summaryEnabled);
+
         return new ReminderStatusDto
         {
             ReminderEnabled = enabled,
@@ -140,7 +161,10 @@ public partial class ReminderSettingsService(
             ClientsWithPush = await devices.Query().Where(d => d.IsActive && d.ClientId != null)
                 .Select(d => d.ClientId).Distinct().CountAsync(cancellationToken),
             PendingRetries = await logs.CountRetryCandidatesAsync(clock.Today, maxAttempts,
-                clock.UtcNow - ReminderSchedule.StalePendingAfter, cancellationToken)
+                clock.UtcNow - ReminderSchedule.StalePendingAfter, cancellationToken),
+            InquirySummaryEnabled = summaryEnabled,
+            InquirySummaryNextAt = summaryNext is { } s ? new DateTimeOffset(s, clock.TimeZone.GetUtcOffset(s)) : null,
+            InquirySummaryLastSentDate = summaryLastSent
         };
     }
 

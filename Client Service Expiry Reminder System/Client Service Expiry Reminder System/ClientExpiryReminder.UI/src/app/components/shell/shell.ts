@@ -48,6 +48,7 @@ export class Shell {
 
   protected readonly navItems: readonly NavItem[] = [
     { path: '/dashboard', label: 'Dashboard', icon: 'dashboard' },
+    { path: '/inquiries', label: 'Inquiries', icon: 'contact_phone' },
     { path: '/clients', label: 'Client Management', icon: 'groups' },
     { path: '/reports', label: 'Expiry Reports', icon: 'event_busy' },
     { path: '/notifications', label: 'Notification History', icon: 'notifications' },

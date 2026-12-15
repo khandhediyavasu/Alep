@@ -51,7 +51,9 @@ import {
   SERVICE_TYPES,
   ServiceStatus,
 } from '../../../models/client.models';
+import { Inquiry, inquiryServiceLabel, InquiryServiceType } from '../../../models/inquiry.models';
 import { ClientApiService } from '../../../services/client-api.service';
+import { InquiryApiService } from '../../../services/inquiry-api.service';
 import { HasUnsavedChanges } from '../../../guards/unsaved-changes.guard';
 import { PageHeader } from '../../../shared/components/page-header';
 import { emailValidator, indianMobileValidator, requiredTrimmedValidator } from '../../../shared/validators/app-validators';
@@ -150,7 +152,11 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
   /** Route parameter (absent on /clients/new). */
   readonly id = input<string>();
 
+  /** Query parameter on /clients/new?fromInquiry=7: convert that inquiry into this client. */
+  readonly fromInquiry = input<string>();
+
   private readonly clientApi = inject(ClientApiService);
+  private readonly inquiryApi = inject(InquiryApiService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -196,6 +202,16 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
   protected readonly formError = signal<string | null>(null);
   protected readonly original = signal<Client | null>(null);
 
+  /** The inquiry being converted (Add client opened with ?fromInquiry=). */
+  protected readonly sourceInquiry = signal<Inquiry | null>(null);
+  protected readonly isConversion = computed(() => !this.isEdit() && this.sourceInquiry() !== null);
+
+  /** CTE / CCA / CGWA dates the party asked about in the inquiry, to flag on the date fields. */
+  protected readonly requestedStandard = computed(() => {
+    const services = this.sourceInquiry()?.services ?? [];
+    return new Set<string>(services.filter((s) => s === 'CTE' || s === 'CCA' || s === 'CGWA'));
+  });
+
   private readonly areas = signal<string[]>([]);
   private readonly values = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
 
@@ -239,6 +255,7 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
       .subscribe((areas) => this.areas.set(areas));
 
     if (this.isEdit()) this.loadClient();
+    else if (this.fromInquiry()) this.loadInquiry();
   }
 
   hasUnsavedChanges(): boolean {
@@ -340,7 +357,12 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
     };
 
     const id = this.clientId();
-    const call = id ? this.clientApi.updateClient(id, request) : this.clientApi.createClient(request);
+    const inquiry = this.isConversion() ? this.sourceInquiry() : null;
+    const call = id
+      ? this.clientApi.updateClient(id, request)
+      : inquiry
+        ? this.inquiryApi.convertToClient(inquiry.id, request)
+        : this.clientApi.createClient(request);
 
     this.saving.set(true);
     call
@@ -355,6 +377,55 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
           void this.router.navigate(['/clients', response.data?.id ?? id]);
         },
         error: (error: unknown) => this.applyServerErrors(toApiError(error)),
+      });
+  }
+
+  /**
+   * Fills the form from the inquiry being converted: contact details, and one "other service" row (date still
+   * to enter) for each requested service that is not CTE / CCA / CGWA, e.g. EPR or ETP.
+   */
+  private loadInquiry(): void {
+    const id = Number(this.fromInquiry());
+    if (!Number.isInteger(id) || id <= 0) return;
+
+    this.loading.set(true);
+    this.inquiryApi
+      .getInquiry(id)
+      .pipe(
+        finalize(() => this.loading.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (inquiry) => {
+          if (inquiry.status === 'Converted') {
+            this.formError.set(
+              `${inquiry.inquiryNumber} is already converted to a client` +
+                (inquiry.convertedClientName ? ` (${inquiry.convertedClientName}).` : '.') +
+                ' Saving here adds a separate new client.',
+            );
+            return;
+          }
+
+          this.sourceInquiry.set(inquiry);
+          this.otherServices.clear({ emitEvent: false });
+          for (const name of otherServiceNames(inquiry)) {
+            const row = otherServiceGroup();
+            row.controls.serviceName.setValue(name);
+            this.otherServices.push(row, { emitEvent: false });
+          }
+          this.form.reset({
+            clientName: inquiry.clientName,
+            area: inquiry.area,
+            phoneNumber: inquiry.phoneNumber,
+            emailAddress: inquiry.emailAddress ?? '',
+            accountStatus: 'Active',
+            cteExpiryDate: null,
+            ccaExpiryDate: null,
+            cgwaExpiryDate: null,
+            otherServices: this.otherServices.getRawValue(),
+          });
+        },
+        error: (error: unknown) => this.formError.set(`Could not load the inquiry: ${toApiError(error).message}`),
       });
   }
 
@@ -427,6 +498,16 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
       element?.focus();
     });
   }
+}
+
+/** Inquiry services that become "other service" rows on the client ("Other" uses the details the party gave). */
+function otherServiceNames(inquiry: Inquiry): string[] {
+  const standard: InquiryServiceType[] = ['CTE', 'CCA', 'CGWA'];
+  return inquiry.services
+    .filter((s) => !standard.includes(s))
+    .map((s) => (s === 'Other' ? (inquiry.otherServiceDetails ?? '').trim().slice(0, OTHER_NAME_MAX) : inquiryServiceLabel(s)))
+    .filter((name, index, all) => name !== '' && all.indexOf(name) === index)
+    .slice(0, MAX_OTHER_SERVICES);
 }
 
 function toHint(date: Date | null | undefined): DateHint | null {

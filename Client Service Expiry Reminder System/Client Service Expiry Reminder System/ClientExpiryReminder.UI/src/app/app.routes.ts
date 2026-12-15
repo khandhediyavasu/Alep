@@ -16,6 +16,28 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
+        path: 'inquiries',
+        title: 'Inquiries',
+        loadComponent: () => import('./pages/inquiries/inquiry-list/inquiry-list').then((m) => m.InquiryList),
+      },
+      {
+        path: 'inquiries/new',
+        title: 'New inquiry',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/inquiries/inquiry-form/inquiry-form').then((m) => m.InquiryForm),
+      },
+      {
+        path: 'inquiries/:id',
+        title: 'Inquiry details',
+        loadComponent: () => import('./pages/inquiries/inquiry-detail/inquiry-detail').then((m) => m.InquiryDetail),
+      },
+      {
+        path: 'inquiries/:id/edit',
+        title: 'Edit inquiry',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/inquiries/inquiry-form/inquiry-form').then((m) => m.InquiryForm),
+      },
+      {
         path: 'clients',
         title: 'Clients',
         loadComponent: () => import('./pages/clients/client-list/client-list').then((m) => m.ClientList),

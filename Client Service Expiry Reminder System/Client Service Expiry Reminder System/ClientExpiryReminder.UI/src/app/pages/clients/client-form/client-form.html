@@ -1,6 +1,12 @@
 <app-page-header
-  [heading]="isEdit() ? 'Edit client' : 'Add client'"
-  [subtitle]="isEdit() ? original()?.clientName : 'Enter the client\'s details and at least one service expiry date.'"
+  [heading]="isEdit() ? 'Edit client' : isConversion() ? 'Convert inquiry to client' : 'Add client'"
+  [subtitle]="
+    isEdit()
+      ? original()?.clientName
+      : isConversion()
+        ? sourceInquiry()!.inquiryNumber + ' · ' + sourceInquiry()!.clientName
+        : 'Enter the client\'s details and at least one service expiry date.'
+  "
 />
 
 @if (notFound()) {
@@ -18,6 +24,20 @@
         <mat-icon>error</mat-icon>
         <span>{{ formError() }}</span>
       </div>
+    }
+
+    @if (sourceInquiry(); as inq) {
+      <p class="info-note">
+        <mat-icon inline>swap_horiz</mat-icon>
+        <span>
+          Details are filled in from inquiry <a [routerLink]="['/inquiries', inq.id]">{{ inq.inquiryNumber }}</a>.
+          Check them, add the <b>valid upto</b> date of each service the client now holds, and save. The inquiry is then
+          marked <b>Converted to client</b>.
+          @if (!inq.emailAddress) {
+            The inquiry had no email address: a client needs one.
+          }
+        </span>
+      </p>
     }
 
     <h2 class="form-section-title">Client details</h2>
@@ -117,6 +137,8 @@
             <mat-error>{{ errorFor(service.field) }}</mat-error>
           } @else if (hint) {
             <mat-hint [class]="'days-' + hint.status">{{ hint.text }}</mat-hint>
+          } @else if (requestedStandard().has(service.type)) {
+            <mat-hint class="days-ExpiringSoon">Asked for in the inquiry</mat-hint>
           } @else {
             <mat-hint>{{ service.name }}</mat-hint>
           }
@@ -200,14 +222,24 @@
     }
 
     <div class="form-actions">
-      <a mat-button [routerLink]="isEdit() && clientId() ? ['/clients', clientId()] : ['/clients']">Cancel</a>
+      <a
+        mat-button
+        [routerLink]="
+          isEdit() && clientId()
+            ? ['/clients', clientId()]
+            : isConversion()
+              ? ['/inquiries', sourceInquiry()!.id]
+              : ['/clients']
+        "
+        >Cancel</a
+      >
       <button mat-flat-button type="submit" [disabled]="saving()">
         @if (saving()) {
           <mat-spinner diameter="18" class="button-spinner" />
         } @else {
           <mat-icon>save</mat-icon>
         }
-        {{ isEdit() ? 'Save changes' : 'Add client' }}
+        {{ isEdit() ? 'Save changes' : isConversion() ? 'Convert to client' : 'Add client' }}
       </button>
     </div>
   </form>

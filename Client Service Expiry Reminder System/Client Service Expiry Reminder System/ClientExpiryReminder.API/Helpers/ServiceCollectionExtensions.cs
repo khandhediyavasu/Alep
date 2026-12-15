@@ -69,10 +69,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClientRepository, ClientRepository>();
         services.AddScoped<IClientServiceRepository, ClientServiceRepository>();
         services.AddScoped<INotificationLogRepository, NotificationLogRepository>();
+        services.AddScoped<IInquiryRepository, InquiryRepository>();
 
         // Services
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<IInquiryService, InquiryService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IReportExportService, ReportExportService>();
         services.AddScoped<ISystemStatusService, SystemStatusService>();
@@ -83,6 +85,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IReminderService, ReminderService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IReminderSettingsService, ReminderSettingsService>();
+        services.AddScoped<IInquirySummaryService, InquirySummaryService>();
         services.AddSingleton<ReminderRunCoordinator>();
         services.AddHostedService<ReminderBackgroundService>();
 

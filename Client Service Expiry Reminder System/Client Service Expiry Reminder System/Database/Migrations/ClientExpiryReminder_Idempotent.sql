@@ -332,3 +332,652 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] DROP CONSTRAINT [CK_NotificationLogs_NotificationChannel];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    ALTER TABLE [DeviceTokens] ADD [ClientId] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    ALTER TABLE [Clients] ADD [PushLinkToken] varchar(32) NOT NULL DEFAULT (LOWER(REPLACE(CONVERT(varchar(36), NEWID()), '-', '')));
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [NotificationLogs] ADD CONSTRAINT [CK_NotificationLogs_NotificationChannel] CHECK ([NotificationChannel] IN (''Push'', ''Email'', ''ClientEmail'', ''ClientPush''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    CREATE INDEX [IX_DeviceTokens_ClientId_IsActive] ON [DeviceTokens] ([ClientId], [IsActive]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_Clients_PushLinkToken] ON [Clients] ([PushLinkToken]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    ALTER TABLE [DeviceTokens] ADD CONSTRAINT [FK_DeviceTokens_Clients] FOREIGN KEY ([ClientId]) REFERENCES [Clients] ([Id]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213045636_AddClientPush'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213045636_AddClientPush', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213051414_AddManualNotificationType'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] DROP CONSTRAINT [CK_NotificationLogs_NotificationType];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213051414_AddManualNotificationType'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [NotificationLogs] ADD CONSTRAINT [CK_NotificationLogs_NotificationType] CHECK ([NotificationType] IN (''Reminder'', ''Test'', ''Manual''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213051414_AddManualNotificationType'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213051414_AddManualNotificationType', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] DROP CONSTRAINT [CK_NotificationLogs_ServiceType];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    ALTER TABLE [Clients] DROP CONSTRAINT [CK_Clients_AtLeastOneService];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    ALTER TABLE [Clients] ADD [OtherExpiryDate] date NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    ALTER TABLE [Clients] ADD [OtherServiceName] nvarchar(100) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [NotificationLogs] ADD CONSTRAINT [CK_NotificationLogs_ServiceType] CHECK ([ServiceType] IN (''CTE'', ''CCA'', ''CGWA'', ''Other''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [Clients] ADD CONSTRAINT [CK_Clients_AtLeastOneService] CHECK ([CTEExpiryDate] IS NOT NULL OR [CCAExpiryDate] IS NOT NULL OR [CGWAExpiryDate] IS NOT NULL OR [OtherExpiryDate] IS NOT NULL)');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [Clients] ADD CONSTRAINT [CK_Clients_OtherExpiryDate_Range] CHECK ([OtherExpiryDate] BETWEEN ''2000-01-01'' AND ''2099-12-31'')');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [Clients] ADD CONSTRAINT [CK_Clients_OtherService] CHECK (([OtherExpiryDate] IS NULL AND [OtherServiceName] IS NULL) OR ([OtherExpiryDate] IS NOT NULL AND LEN(TRIM([OtherServiceName])) > 0))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    EXEC(N'
+    ALTER VIEW dbo.vw_ClientServices
+    AS
+    SELECT  c.Id           AS ClientId,
+            c.ClientName,
+            c.Area,
+            c.PhoneNumber,
+            c.EmailAddress,
+            s.ServiceType,
+            CASE WHEN s.ServiceType = ''Other'' THEN c.OtherServiceName END AS OtherServiceName,
+            s.ExpiryDate
+    FROM    dbo.Clients AS c
+    CROSS APPLY (VALUES (CAST(''CTE''  AS VARCHAR(10)), c.CTEExpiryDate),
+                        (CAST(''CCA''  AS VARCHAR(10)), c.CCAExpiryDate),
+                        (CAST(''CGWA'' AS VARCHAR(10)), c.CGWAExpiryDate),
+                        (CAST(''Other'' AS VARCHAR(10)), c.OtherExpiryDate)) AS s (ServiceType, ExpiryDate)
+    WHERE   c.IsActive = 1
+      AND   s.ExpiryDate IS NOT NULL;');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213053954_AddOtherService'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213053954_AddOtherService', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    CREATE TABLE [ClientOtherServices] (
+        [Id] int NOT NULL IDENTITY,
+        [ClientId] int NOT NULL,
+        [ServiceName] nvarchar(100) NOT NULL,
+        [ExpiryDate] date NOT NULL,
+        CONSTRAINT [PK_ClientOtherServices] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_ClientOtherServices_ExpiryDate_Range] CHECK ([ExpiryDate] BETWEEN '2000-01-01' AND '2099-12-31'),
+        CONSTRAINT [CK_ClientOtherServices_ServiceName] CHECK (LEN(TRIM([ServiceName])) > 0),
+        CONSTRAINT [FK_ClientOtherServices_Clients] FOREIGN KEY ([ClientId]) REFERENCES [Clients] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    CREATE INDEX [IX_ClientOtherServices_ExpiryDate] ON [ClientOtherServices] ([ExpiryDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_ClientOtherServices_ClientId_ServiceName] ON [ClientOtherServices] ([ClientId], [ServiceName]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+
+    INSERT INTO dbo.ClientOtherServices (ClientId, ServiceName, ExpiryDate)
+    SELECT Id, OtherServiceName, OtherExpiryDate
+    FROM   dbo.Clients
+    WHERE  OtherExpiryDate IS NOT NULL AND LEN(TRIM(ISNULL(OtherServiceName, N''))) > 0;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] ADD [OtherServiceId] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    EXEC(N'
+    UPDATE n SET n.OtherServiceId = o.Id
+    FROM   dbo.NotificationLogs AS n
+    JOIN   dbo.ClientOtherServices AS o ON o.ClientId = n.ClientId
+    WHERE  n.ServiceType = ''Other'';');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    DROP INDEX [UX_NotificationLogs_Reminder] ON [NotificationLogs];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    EXEC(N'CREATE UNIQUE INDEX [UX_NotificationLogs_Reminder] ON [NotificationLogs] ([ClientId], [ServiceType], [OtherServiceId], [ExpiryDate], [ReminderDays], [NotificationChannel]) WHERE [NotificationType] = ''Reminder''');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    EXEC(N'
+    ALTER VIEW dbo.vw_ClientServices
+    AS
+    SELECT  c.Id           AS ClientId,
+            c.ClientName,
+            c.Area,
+            c.PhoneNumber,
+            c.EmailAddress,
+            s.ServiceType,
+            CAST(NULL AS INT)           AS OtherServiceId,
+            CAST(NULL AS NVARCHAR(100)) AS OtherServiceName,
+            s.ExpiryDate
+    FROM    dbo.Clients AS c
+    CROSS APPLY (VALUES (CAST(''CTE''  AS VARCHAR(10)), c.CTEExpiryDate),
+                        (CAST(''CCA''  AS VARCHAR(10)), c.CCAExpiryDate),
+                        (CAST(''CGWA'' AS VARCHAR(10)), c.CGWAExpiryDate)) AS s (ServiceType, ExpiryDate)
+    WHERE   c.IsActive = 1
+      AND   s.ExpiryDate IS NOT NULL
+    UNION ALL
+    SELECT  c.Id,
+            c.ClientName,
+            c.Area,
+            c.PhoneNumber,
+            c.EmailAddress,
+            CAST(''Other'' AS VARCHAR(10)),
+            o.Id,
+            o.ServiceName,
+            o.ExpiryDate
+    FROM    dbo.Clients AS c
+    JOIN    dbo.ClientOtherServices AS o ON o.ClientId = c.Id
+    WHERE   c.IsActive = 1;');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    ALTER TABLE [Clients] DROP CONSTRAINT [CK_Clients_AtLeastOneService];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    ALTER TABLE [Clients] DROP CONSTRAINT [CK_Clients_OtherExpiryDate_Range];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    ALTER TABLE [Clients] DROP CONSTRAINT [CK_Clients_OtherService];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    DECLARE @var1 nvarchar(max);
+    SELECT @var1 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[Clients]') AND [c].[name] = N'OtherExpiryDate');
+    IF @var1 IS NOT NULL EXEC(N'ALTER TABLE [Clients] DROP CONSTRAINT ' + @var1 + ';');
+    ALTER TABLE [Clients] DROP COLUMN [OtherExpiryDate];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    DECLARE @var2 nvarchar(max);
+    SELECT @var2 = QUOTENAME([d].[name])
+    FROM [sys].[default_constraints] [d]
+    INNER JOIN [sys].[columns] [c] ON [d].[parent_column_id] = [c].[column_id] AND [d].[parent_object_id] = [c].[object_id]
+    WHERE ([d].[parent_object_id] = OBJECT_ID(N'[Clients]') AND [c].[name] = N'OtherServiceName');
+    IF @var2 IS NOT NULL EXEC(N'ALTER TABLE [Clients] DROP CONSTRAINT ' + @var2 + ';');
+    ALTER TABLE [Clients] DROP COLUMN [OtherServiceName];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213060304_MultipleOtherServices'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213060304_MultipleOtherServices', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213061314_AddClientAccountStatus'
+)
+BEGIN
+    ALTER TABLE [Clients] ADD [AccountStatus] varchar(10) NOT NULL DEFAULT 'Active';
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213061314_AddClientAccountStatus'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [Clients] ADD CONSTRAINT [CK_Clients_AccountStatus] CHECK ([AccountStatus] IN (''Active'', ''OnHold'', ''Inactive''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213061314_AddClientAccountStatus'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213061314_AddClientAccountStatus', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213064737_AddEnquiryStatus'
+)
+BEGIN
+    ALTER TABLE [Clients] DROP CONSTRAINT [CK_Clients_AccountStatus];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213064737_AddEnquiryStatus'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [Clients] ADD CONSTRAINT [CK_Clients_AccountStatus] CHECK ([AccountStatus] IN (''Active'', ''OnHold'', ''Inactive'', ''Enquiry''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213064737_AddEnquiryStatus'
+)
+BEGIN
+
+    ALTER VIEW dbo.vw_ClientServices
+    AS
+    SELECT  c.Id           AS ClientId,
+            c.ClientName,
+            c.Area,
+            c.PhoneNumber,
+            c.EmailAddress,
+            c.AccountStatus,
+            s.ServiceType,
+            CAST(NULL AS INT)           AS OtherServiceId,
+            CAST(NULL AS NVARCHAR(100)) AS OtherServiceName,
+            s.ExpiryDate
+    FROM    dbo.Clients AS c
+    CROSS APPLY (VALUES (CAST('CTE'  AS VARCHAR(10)), c.CTEExpiryDate),
+                        (CAST('CCA'  AS VARCHAR(10)), c.CCAExpiryDate),
+                        (CAST('CGWA' AS VARCHAR(10)), c.CGWAExpiryDate)) AS s (ServiceType, ExpiryDate)
+    WHERE   c.IsActive = 1
+      AND   s.ExpiryDate IS NOT NULL
+    UNION ALL
+    SELECT  c.Id,
+            c.ClientName,
+            c.Area,
+            c.PhoneNumber,
+            c.EmailAddress,
+            c.AccountStatus,
+            CAST('Other' AS VARCHAR(10)),
+            o.Id,
+            o.ServiceName,
+            o.ExpiryDate
+    FROM    dbo.Clients AS c
+    JOIN    dbo.ClientOtherServices AS o ON o.ClientId = c.Id
+    WHERE   c.IsActive = 1;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261213064737_AddEnquiryStatus'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261213064737_AddEnquiryStatus', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE TABLE [Inquiries] (
+        [Id] int NOT NULL IDENTITY,
+        [ClientName] nvarchar(200) NOT NULL,
+        [ContactPerson] nvarchar(100) NULL,
+        [Area] nvarchar(100) NOT NULL,
+        [PhoneNumber] varchar(10) NOT NULL,
+        [EmailAddress] nvarchar(256) NULL,
+        [InquiryDate] date NOT NULL,
+        [Source] varchar(20) NOT NULL,
+        [Status] varchar(20) NOT NULL,
+        [OtherServiceDetails] nvarchar(200) NULL,
+        [Requirement] nvarchar(2000) NULL,
+        [QuotedAmount] decimal(12,2) NULL,
+        [NextFollowUpDate] date NULL,
+        [ConvertedClientId] int NULL,
+        [ConvertedAt] datetime2(0) NULL,
+        [CreatedAt] datetime2(0) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        [UpdatedAt] datetime2(0) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+        CONSTRAINT [PK_Inquiries] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Inquiries_Area] CHECK (LEN(TRIM([Area])) > 0),
+        CONSTRAINT [CK_Inquiries_ClientName] CHECK (LEN(TRIM([ClientName])) > 0),
+        CONSTRAINT [CK_Inquiries_Converted] CHECK (([Status] = 'Converted' AND [ConvertedClientId] IS NOT NULL) OR ([Status] <> 'Converted' AND [ConvertedClientId] IS NULL)),
+        CONSTRAINT [CK_Inquiries_EmailAddress] CHECK ([EmailAddress] IS NULL OR [EmailAddress] LIKE N'%_@_%._%'),
+        CONSTRAINT [CK_Inquiries_InquiryDate_Range] CHECK ([InquiryDate] BETWEEN '2000-01-01' AND '2099-12-31'),
+        CONSTRAINT [CK_Inquiries_NextFollowUpDate_Range] CHECK ([NextFollowUpDate] BETWEEN '2000-01-01' AND '2099-12-31'),
+        CONSTRAINT [CK_Inquiries_PhoneNumber] CHECK ([PhoneNumber] LIKE '[6-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'),
+        CONSTRAINT [CK_Inquiries_QuotedAmount] CHECK ([QuotedAmount] IS NULL OR [QuotedAmount] >= 0),
+        CONSTRAINT [CK_Inquiries_Source] CHECK ([Source] IN ('PhoneCall', 'WalkIn', 'Email', 'WhatsApp', 'Reference', 'Website', 'Other')),
+        CONSTRAINT [CK_Inquiries_Status] CHECK ([Status] IN ('New', 'FollowUp', 'QuotationSent', 'Confirmed', 'Converted', 'Lost')),
+        CONSTRAINT [FK_Inquiries_Clients_ConvertedClientId] FOREIGN KEY ([ConvertedClientId]) REFERENCES [Clients] ([Id])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE TABLE [InquiryRemarks] (
+        [Id] int NOT NULL IDENTITY,
+        [InquiryId] int NOT NULL,
+        [Remark] nvarchar(1000) NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT [PK_InquiryRemarks] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_InquiryRemarks_Remark] CHECK (LEN(TRIM([Remark])) > 0),
+        CONSTRAINT [FK_InquiryRemarks_Inquiries] FOREIGN KEY ([InquiryId]) REFERENCES [Inquiries] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE TABLE [InquiryServices] (
+        [InquiryId] int NOT NULL,
+        [ServiceType] varchar(20) NOT NULL,
+        CONSTRAINT [PK_InquiryServices] PRIMARY KEY ([InquiryId], [ServiceType]),
+        CONSTRAINT [CK_InquiryServices_ServiceType] CHECK ([ServiceType] IN ('CTE', 'CCA', 'EPR', 'CGWA', 'ECMining', 'ECConstruction', 'ETP', 'STP', 'Other')),
+        CONSTRAINT [FK_InquiryServices_Inquiries] FOREIGN KEY ([InquiryId]) REFERENCES [Inquiries] ([Id]) ON DELETE CASCADE
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE INDEX [IX_Inquiries_ClientName] ON [Inquiries] ([ClientName]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_Inquiries_ConvertedClientId] ON [Inquiries] ([ConvertedClientId]) WHERE [ConvertedClientId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_Inquiries_NextFollowUpDate] ON [Inquiries] ([NextFollowUpDate]) WHERE [IsActive] = 1 AND [NextFollowUpDate] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE INDEX [IX_Inquiries_PhoneNumber] ON [Inquiries] ([PhoneNumber]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE INDEX [IX_Inquiries_Status_InquiryDate] ON [Inquiries] ([Status], [InquiryDate]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE INDEX [IX_InquiryRemarks_InquiryId_CreatedAt] ON [InquiryRemarks] ([InquiryId], [CreatedAt]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    CREATE INDEX [IX_InquiryServices_ServiceType] ON [InquiryServices] ([ServiceType]);
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215050402_AddInquiries'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261215050402_AddInquiries', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215055226_AddInquirySummaryNotificationType'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] DROP CONSTRAINT [CK_NotificationLogs_NotificationType];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215055226_AddInquirySummaryNotificationType'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [NotificationLogs] ADD CONSTRAINT [CK_NotificationLogs_NotificationType] CHECK ([NotificationType] IN (''Reminder'', ''Test'', ''Manual'', ''InquirySummary''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261215055226_AddInquirySummaryNotificationType'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261215055226_AddInquirySummaryNotificationType', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

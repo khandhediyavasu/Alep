@@ -6,6 +6,7 @@ import { silentRequest } from '../core/http/http-context';
 import { toHttpParams, unwrapData } from '../core/utils/api-utils';
 import { ApiResponse, PagedResult } from '../models/api.models';
 import {
+  InquirySummaryResult,
   NotificationHistoryQuery,
   NotificationLog,
   ReminderRunResult,
@@ -32,6 +33,11 @@ export class NotificationApiService {
 
   runNow(): Observable<ApiResponse<ReminderRunResult>> {
     return this.http.post<ApiResponse<ReminderRunResult>>(`${this.baseUrl}/run-now`, null);
+  }
+
+  /** Sends the inquiry summary to admins now, on the inquiry channels turned on in Settings. */
+  sendInquirySummary(): Observable<ApiResponse<InquirySummaryResult>> {
+    return this.http.post<ApiResponse<InquirySummaryResult>>(`${this.baseUrl}/inquiry-summary`, null);
   }
 
   sendTestEmail(): Observable<ApiResponse<NotificationLog>> {

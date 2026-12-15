@@ -1,0 +1,225 @@
+@if (notFound()) {
+  <app-page-header heading="Inquiry not found" />
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon">search_off</mat-icon>
+    <p>This inquiry does not exist or has been deleted.</p>
+    <a mat-stroked-button routerLink="/inquiries">Back to inquiries</a>
+  </section>
+} @else if (error()) {
+  <app-page-header heading="Inquiry details" />
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon error">cloud_off</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">Try again</button>
+  </section>
+} @else if (inquiry(); as i) {
+  <app-page-header [heading]="i.clientName" [subtitle]="i.inquiryNumber + ' · ' + i.area">
+    <a mat-button routerLink="/inquiries">
+      <mat-icon>arrow_back</mat-icon>
+      Inquiries
+    </a>
+    <button mat-stroked-button type="button" class="danger-outline" (click)="deleteInquiry()" [disabled]="deleting()">
+      <mat-icon>delete</mat-icon>
+      Delete
+    </button>
+    <a mat-stroked-button [routerLink]="['/inquiries', i.id, 'edit']">
+      <mat-icon>edit</mat-icon>
+      Edit
+    </a>
+    @if (!isConverted()) {
+      <a mat-flat-button [routerLink]="['/clients/new']" [queryParams]="{ fromInquiry: i.id }">
+        <mat-icon>person_add</mat-icon>
+        Convert to client
+      </a>
+    }
+  </app-page-header>
+
+  @if (isConverted()) {
+    <p class="info-note converted-note">
+      <mat-icon inline>check_circle</mat-icon>
+      <span>
+        Converted to a client on {{ i.convertedAt | timestamp }}.
+        @if (i.convertedClientName) {
+          <a [routerLink]="['/clients', i.convertedClientId]">Open {{ i.convertedClientName }}</a>
+        } @else {
+          The client has since been deleted.
+        }
+      </span>
+    </p>
+  } @else if (i.status === 'Confirmed') {
+    <p class="info-note">
+      <mat-icon inline>task_alt</mat-icon>
+      <span>
+        This inquiry is <b>confirmed</b>. Use <b>Convert to client</b> to add them as a client: their details are filled in
+        for you, and you add the service validity dates.
+      </span>
+    </p>
+  }
+
+  <div class="detail-grid">
+    <section class="panel">
+      <h2 class="form-section-title">Party</h2>
+      <dl class="detail-list">
+        <dt>Status</dt>
+        <dd><span [class]="'inquiry-status inquiry-' + i.status">{{ i.statusLabel }}</span></dd>
+        @if (i.contactPerson) {
+          <dt>Contact person</dt>
+          <dd>{{ i.contactPerson }}</dd>
+        }
+        <dt>Area</dt>
+        <dd>{{ i.area }}</dd>
+        <dt>Phone</dt>
+        <dd><a [href]="'tel:+91' + i.phoneNumber">{{ i.phoneNumber | indianPhone }}</a></dd>
+        <dt>Email</dt>
+        <dd>
+          @if (i.emailAddress) {
+            <a [href]="'mailto:' + i.emailAddress">{{ i.emailAddress }}</a>
+          } @else {
+            <span class="muted">—</span>
+          }
+        </dd>
+        <dt>Inquiry date</dt>
+        <dd>{{ i.inquiryDate | dmyDate }} · {{ i.sourceLabel }}</dd>
+        <dt>Last updated</dt>
+        <dd>{{ i.updatedAt | timestamp }}</dd>
+      </dl>
+    </section>
+
+    <section class="panel">
+      <h2 class="form-section-title">Requirement</h2>
+      <ul class="service-list">
+        @for (row of serviceRows(); track row.label) {
+          <li class="service-item">
+            <div class="service-name">
+              <span class="service-chip">{{ row.label }}</span>
+              <span>{{ row.name }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+      <dl class="detail-list">
+        <dt>Details</dt>
+        <dd class="pre-line">
+          @if (i.requirement) {
+            {{ i.requirement }}
+          } @else {
+            <span class="muted">—</span>
+          }
+        </dd>
+        <dt>Quoted amount</dt>
+        <dd>{{ i.quotedAmount | inr }}</dd>
+        <dt>Next follow-up</dt>
+        <dd>
+          @if (i.nextFollowUpDate && isOpen()) {
+            <span [class.follow-up-due]="i.isFollowUpDue">
+              @if (i.isFollowUpDue) {
+                <mat-icon inline>alarm</mat-icon>
+              }
+              {{ i.nextFollowUpDate | dmyDate }}
+              @if (i.isFollowUpDue) {
+                · due
+              }
+            </span>
+          } @else {
+            <span class="muted">—</span>
+          }
+        </dd>
+      </dl>
+    </section>
+
+    <section class="panel span-all">
+      <h2 class="form-section-title">Remarks</h2>
+      <p class="muted small form-section-help">
+        Log every call, visit and decision. Status changes and the conversion are added here automatically.
+      </p>
+
+      <form class="remark-form" [formGroup]="remarkForm" #remarkFormDir="ngForm" (ngSubmit)="addRemark(remarkFormDir)" novalidate>
+        <mat-form-field class="remark-text">
+          <mat-label>Add a remark</mat-label>
+          <textarea
+            matInput
+            formControlName="remark"
+            rows="2"
+            maxlength="1000"
+            placeholder="e.g. Spoke to Mr. Shah; he will send the plant layout by Friday."
+          ></textarea>
+          @if (remarkForm.controls.remark.hasError('required')) {
+            <mat-error>Write a remark.</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="quick-remarks" aria-label="Quick remarks">
+          @for (q of quickRemarks; track q) {
+            <button mat-stroked-button type="button" class="quick-remark" (click)="useQuickRemark(q)">{{ q }}</button>
+          }
+        </div>
+
+        <div class="remark-options">
+          @if (!isConverted()) {
+            <mat-form-field>
+              <mat-label>Status</mat-label>
+              <mat-select formControlName="status">
+                @for (s of statuses; track s.status) {
+                  <mat-option [value]="s.status">{{ s.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field>
+              <mat-label>Next follow-up</mat-label>
+              <input
+                matInput
+                [matDatepicker]="followUpPicker"
+                formControlName="nextFollowUpDate"
+                [min]="minDate"
+                [max]="maxDate"
+                placeholder="DD-MM-YYYY"
+                autocomplete="off"
+              />
+              <mat-datepicker-toggle matIconSuffix [for]="followUpPicker" />
+              <mat-datepicker #followUpPicker />
+              <mat-hint>Leave empty to keep {{ (i.nextFollowUpDate | dmyDate: 'none') }}</mat-hint>
+            </mat-form-field>
+          }
+
+          <button mat-flat-button type="submit" [disabled]="savingRemark()">
+            @if (savingRemark()) {
+              <mat-spinner diameter="18" class="button-spinner" />
+            } @else {
+              <mat-icon>add_comment</mat-icon>
+            }
+            Add remark
+          </button>
+        </div>
+      </form>
+
+      @if (i.remarks.length) {
+        <ol class="remark-timeline">
+          @for (r of i.remarks; track r.id) {
+            <li class="remark-item">
+              <div class="remark-meta">
+                <span class="muted small">{{ r.createdAt | timestamp }}</span>
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="remark-delete"
+                  (click)="deleteRemark(r)"
+                  [disabled]="deletingRemarkId() === r.id"
+                  matTooltip="Delete remark"
+                  aria-label="Delete remark"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+              <div class="remark-text-body">{{ r.remark }}</div>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="muted">No remarks yet.</p>
+      }
+    </section>
+  </div>
+} @else if (loading()) {
+  <section class="panel empty-panel"><mat-spinner diameter="36" /></section>
+}

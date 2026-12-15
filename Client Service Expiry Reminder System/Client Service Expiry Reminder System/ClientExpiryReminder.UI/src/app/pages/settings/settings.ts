@@ -16,6 +16,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
@@ -24,7 +25,7 @@ import { ToastService } from '../../core/services/toast.service';
 import { ApiErrorInfo, toApiError } from '../../core/utils/api-utils';
 import { formatTimestamp } from '../../core/utils/date-utils';
 import { HasUnsavedChanges } from '../../guards/unsaved-changes.guard';
-import { ReminderSettings, ReminderStatus } from '../../models/notification.models';
+import { ReminderSettings, ReminderStatus, WEEK_DAYS, WeekDay } from '../../models/notification.models';
 import { NotificationApiService } from '../../services/notification-api.service';
 import { ConfirmDialogService } from '../../shared/components/confirm-dialog';
 import { PageHeader } from '../../shared/components/page-header';
@@ -46,6 +47,7 @@ function nonEmptyList(control: AbstractControl<unknown[]>): ValidationErrors | n
     RouterLink,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatChipsModule,
     MatCheckboxModule,
     MatExpansionModule,
@@ -87,13 +89,20 @@ export class Settings implements OnInit, HasUnsavedChanges {
     adminEmailRecipients: new FormControl<string[]>([], { nonNullable: true }),
     clientEmailEnabled: new FormControl(false, { nonNullable: true }),
     clientPushEnabled: new FormControl(true, { nonNullable: true }),
+    inquirySummaryEnabled: new FormControl(true, { nonNullable: true }),
+    inquirySummaryDay: new FormControl<WeekDay>('Monday', { nonNullable: true }),
+    inquiryEmailEnabled: new FormControl(true, { nonNullable: true }),
+    inquiryPushEnabled: new FormControl(true, { nonNullable: true }),
   });
+
+  protected readonly weekDays = WEEK_DAYS;
 
   protected readonly loading = signal(true);
   protected readonly loadError = signal<string | null>(null);
   protected readonly saving = signal(false);
   protected readonly running = signal(false);
   protected readonly testing = signal(false);
+  protected readonly sendingSummary = signal(false);
   protected readonly formError = signal<string | null>(null);
   protected readonly status = signal<ReminderStatus | null>(null);
   protected readonly intervalError = signal<string | null>(null);
@@ -199,6 +208,8 @@ export class Settings implements OnInit, HasUnsavedChanges {
     const v = this.form.getRawValue();
     if (v.emailEnabled && v.adminEmailRecipients.length === 0) {
       this.recipientError.set('Add at least one recipient, or turn admin email off.');
+    } else if (this.inquiryEmailOn() && v.adminEmailRecipients.length === 0) {
+      this.recipientError.set('Add at least one recipient, or turn the inquiry summary email off.');
     }
     if (this.form.invalid || this.recipientError() || this.intervalError()) {
       this.form.markAllAsTouched();
@@ -246,6 +257,40 @@ export class Settings implements OnInit, HasUnsavedChanges {
           if (response.data?.deliveryStatus !== 'Sent') this.toast.error(response.message ?? 'Test email failed.');
           else if (this.status()?.emailSavedToFolder) this.toast.info(response.message ?? 'Test email saved, not delivered.');
           else this.toast.success(response.message ?? 'Test email sent.');
+        },
+      });
+  }
+
+  /** The weekly inquiry summary goes out by email. */
+  protected inquiryEmailOn(): boolean {
+    const { inquirySummaryEnabled, inquiryEmailEnabled } = this.form.controls;
+    return inquirySummaryEnabled.value && inquiryEmailEnabled.value;
+  }
+
+  /** Admin addresses are needed for reminder emails or inquiry summary emails. */
+  protected adminEmailsNeeded(): boolean {
+    return this.form.controls.emailEnabled.value || this.inquiryEmailOn();
+  }
+
+  protected sendInquirySummary(): void {
+    if (this.form.dirty) {
+      this.toast.info('Save your changes first; the summary uses the saved settings.');
+      return;
+    }
+    this.sendingSummary.set(true);
+    this.api
+      .sendInquirySummary()
+      .pipe(
+        finalize(() => this.sendingSummary.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (response) => {
+          const result = response.data;
+          const message = response.message ?? result?.message ?? 'Done.';
+          if (result && result.failed > 0) this.toast.error(message);
+          else if (result?.nothingToReport) this.toast.info(message);
+          else this.toast.success(message);
         },
       });
   }

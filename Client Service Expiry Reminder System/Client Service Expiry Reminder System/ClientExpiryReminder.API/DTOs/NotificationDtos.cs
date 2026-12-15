@@ -104,6 +104,35 @@ public class ReminderSettingsDto
 
     /// <summary>Push each reminder to the client's own devices (turned on through their sign-up link).</summary>
     public bool ClientPushEnabled { get; set; }
+
+    /// <summary>Send admins a weekly summary of open inquiries and follow-ups.</summary>
+    public bool InquirySummaryEnabled { get; set; }
+
+    /// <summary>Day of the week the inquiry summary goes out ("Monday" … "Sunday"), at <see cref="RunTime"/>.</summary>
+    public string InquirySummaryDay { get; set; } = "Monday";
+
+    /// <summary>Email the inquiry summary to <see cref="AdminEmailRecipients"/>.</summary>
+    public bool InquiryEmailEnabled { get; set; }
+
+    /// <summary>Send the inquiry summary as a phone notification to admin devices.</summary>
+    public bool InquiryPushEnabled { get; set; }
+}
+
+/// <summary>What sending the inquiry summary did.</summary>
+public class InquirySummaryResultDto
+{
+    public int Sent { get; init; }
+    public int Failed { get; init; }
+
+    /// <summary>True when there was nothing to report, so nothing was sent.</summary>
+    public bool NothingToReport { get; init; }
+
+    /// <summary>e.g. "5 open · 3 follow-ups due this week (1 overdue) · 2 ready to convert".</summary>
+    public string? Headline { get; init; }
+
+    public IReadOnlyList<string> ChannelsUsed { get; init; } = [];
+    public IReadOnlyList<string> ChannelsSkipped { get; init; } = [];
+    public string Message { get; init; } = string.Empty;
 }
 
 /// <summary>What one reminder pass did.</summary>
@@ -176,4 +205,12 @@ public class ReminderStatusDto
     /// <summary>Clients with at least one device turned on through their sign-up link.</summary>
     public int ClientsWithPush { get; init; }
     public int PendingRetries { get; init; }
+
+    public bool InquirySummaryEnabled { get; init; }
+
+    /// <summary>Next weekly inquiry summary (business time zone, with offset); null when it is off.</summary>
+    public DateTimeOffset? InquirySummaryNextAt { get; init; }
+
+    /// <summary>Business date the last weekly inquiry summary went out.</summary>
+    public DateOnly? InquirySummaryLastSentDate { get; init; }
 }

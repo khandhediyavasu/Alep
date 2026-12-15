@@ -328,6 +328,188 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.Inquiry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Area")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ClientName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ConvertedAt")
+                        .HasColumnType("datetime2(0)");
+
+                    b.Property<int?>("ConvertedClientId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("EmailAddress")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateOnly>("InquiryDate")
+                        .HasColumnType("date");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateOnly?>("NextFollowUpDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("OtherServiceDetails")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PhoneNumber")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(10)");
+
+                    b.Property<decimal?>("QuotedAmount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("decimal(12,2)");
+
+                    b.Property<string>("Requirement")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Inquiries");
+
+                    b.HasIndex("ClientName")
+                        .HasDatabaseName("IX_Inquiries_ClientName");
+
+                    b.HasIndex("ConvertedClientId")
+                        .HasDatabaseName("IX_Inquiries_ConvertedClientId")
+                        .HasFilter("[ConvertedClientId] IS NOT NULL");
+
+                    b.HasIndex("NextFollowUpDate")
+                        .HasDatabaseName("IX_Inquiries_NextFollowUpDate")
+                        .HasFilter("[IsActive] = 1 AND [NextFollowUpDate] IS NOT NULL");
+
+                    b.HasIndex("PhoneNumber")
+                        .HasDatabaseName("IX_Inquiries_PhoneNumber");
+
+                    b.HasIndex("Status", "InquiryDate")
+                        .HasDatabaseName("IX_Inquiries_Status_InquiryDate");
+
+                    b.ToTable("Inquiries", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Inquiries_Area", "LEN(TRIM([Area])) > 0");
+
+                            t.HasCheckConstraint("CK_Inquiries_ClientName", "LEN(TRIM([ClientName])) > 0");
+
+                            t.HasCheckConstraint("CK_Inquiries_Converted", "([Status] = 'Converted' AND [ConvertedClientId] IS NOT NULL) OR ([Status] <> 'Converted' AND [ConvertedClientId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_Inquiries_EmailAddress", "[EmailAddress] IS NULL OR [EmailAddress] LIKE N'%_@_%._%'");
+
+                            t.HasCheckConstraint("CK_Inquiries_InquiryDate_Range", "[InquiryDate] BETWEEN '2000-01-01' AND '2099-12-31'");
+
+                            t.HasCheckConstraint("CK_Inquiries_NextFollowUpDate_Range", "[NextFollowUpDate] BETWEEN '2000-01-01' AND '2099-12-31'");
+
+                            t.HasCheckConstraint("CK_Inquiries_PhoneNumber", "[PhoneNumber] LIKE '[6-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
+
+                            t.HasCheckConstraint("CK_Inquiries_QuotedAmount", "[QuotedAmount] IS NULL OR [QuotedAmount] >= 0");
+
+                            t.HasCheckConstraint("CK_Inquiries_Source", "[Source] IN ('PhoneCall', 'WalkIn', 'Email', 'WhatsApp', 'Reference', 'Website', 'Other')");
+
+                            t.HasCheckConstraint("CK_Inquiries_Status", "[Status] IN ('New', 'FollowUp', 'QuotationSent', 'Confirmed', 'Converted', 'Lost')");
+                        });
+                });
+
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.InquiryRemark", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int>("InquiryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Remark")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.HasKey("Id")
+                        .HasName("PK_InquiryRemarks");
+
+                    b.HasIndex("InquiryId", "CreatedAt")
+                        .HasDatabaseName("IX_InquiryRemarks_InquiryId_CreatedAt");
+
+                    b.ToTable("InquiryRemarks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_InquiryRemarks_Remark", "LEN(TRIM([Remark])) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.InquiryRequestedService", b =>
+                {
+                    b.Property<int>("InquiryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ServiceType")
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.HasKey("InquiryId", "ServiceType")
+                        .HasName("PK_InquiryServices");
+
+                    b.HasIndex("ServiceType")
+                        .HasDatabaseName("IX_InquiryServices_ServiceType");
+
+                    b.ToTable("InquiryServices", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_InquiryServices_ServiceType", "[ServiceType] IN ('CTE', 'CCA', 'EPR', 'CGWA', 'ECMining', 'ECConstruction', 'ETP', 'STP', 'Other')");
+                        });
+                });
+
             modelBuilder.Entity("ClientExpiryReminder.API.Models.NotificationLog", b =>
                 {
                     b.Property<long>("Id")
@@ -438,7 +620,7 @@ namespace ClientExpiryReminder.API.Data.Migrations
 
                             t.HasCheckConstraint("CK_NotificationLogs_NotificationChannel", "[NotificationChannel] IN ('Push', 'Email', 'ClientEmail', 'ClientPush')");
 
-                            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual')");
+                            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary')");
 
                             t.HasCheckConstraint("CK_NotificationLogs_ReminderDays", "[ReminderDays] BETWEEN 0 AND 365");
 
@@ -571,6 +753,41 @@ namespace ClientExpiryReminder.API.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.Inquiry", b =>
+                {
+                    b.HasOne("ClientExpiryReminder.API.Models.Client", "ConvertedClient")
+                        .WithMany()
+                        .HasForeignKey("ConvertedClientId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Inquiries_Clients_ConvertedClientId");
+
+                    b.Navigation("ConvertedClient");
+                });
+
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.InquiryRemark", b =>
+                {
+                    b.HasOne("ClientExpiryReminder.API.Models.Inquiry", "Inquiry")
+                        .WithMany("Remarks")
+                        .HasForeignKey("InquiryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_InquiryRemarks_Inquiries");
+
+                    b.Navigation("Inquiry");
+                });
+
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.InquiryRequestedService", b =>
+                {
+                    b.HasOne("ClientExpiryReminder.API.Models.Inquiry", "Inquiry")
+                        .WithMany("Services")
+                        .HasForeignKey("InquiryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_InquiryServices_Inquiries");
+
+                    b.Navigation("Inquiry");
+                });
+
             modelBuilder.Entity("ClientExpiryReminder.API.Models.NotificationLog", b =>
                 {
                     b.HasOne("ClientExpiryReminder.API.Models.Client", "Client")
@@ -601,6 +818,13 @@ namespace ClientExpiryReminder.API.Data.Migrations
                     b.Navigation("NotificationLogs");
 
                     b.Navigation("OtherServices");
+                });
+
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.Inquiry", b =>
+                {
+                    b.Navigation("Remarks");
+
+                    b.Navigation("Services");
                 });
 
             modelBuilder.Entity("ClientExpiryReminder.API.Models.Role", b =>

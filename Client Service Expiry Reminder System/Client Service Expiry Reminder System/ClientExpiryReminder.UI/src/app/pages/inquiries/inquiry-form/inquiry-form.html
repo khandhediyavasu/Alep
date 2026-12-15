@@ -1,0 +1,235 @@
+<app-page-header
+  [heading]="isEdit() ? 'Edit inquiry' : 'New inquiry'"
+  [subtitle]="
+    isEdit()
+      ? (original()?.inquiryNumber ?? '') + (original() ? ' · ' + original()!.clientName : '')
+      : 'Record what the party asked for. Once they confirm, convert it into a client.'
+  "
+/>
+
+@if (notFound()) {
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon">search_off</mat-icon>
+    <p>This inquiry does not exist or has been deleted.</p>
+    <a mat-stroked-button routerLink="/inquiries">Back to inquiries</a>
+  </section>
+} @else if (loading()) {
+  <section class="panel empty-panel"><mat-spinner diameter="36" /></section>
+} @else {
+  <form class="panel form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    @if (formError()) {
+      <div class="form-banner" role="alert">
+        <mat-icon>error</mat-icon>
+        <span>{{ formError() }}</span>
+      </div>
+    }
+
+    <h2 class="form-section-title">Party details</h2>
+    <div class="form-grid">
+      <mat-form-field class="span-2">
+        <mat-label>Party / company name</mat-label>
+        <input matInput formControlName="clientName" maxlength="200" required autocomplete="organization" />
+        @if (form.controls.clientName.invalid) {
+          <mat-error>{{ errorFor('clientName') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Contact person</mat-label>
+        <input matInput formControlName="contactPerson" maxlength="100" autocomplete="name" />
+        @if (form.controls.contactPerson.invalid) {
+          <mat-error>{{ errorFor('contactPerson') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Area</mat-label>
+        <input matInput formControlName="area" maxlength="100" required [matAutocomplete]="areaAuto" autocomplete="off" />
+        <mat-autocomplete #areaAuto="matAutocomplete">
+          @for (area of areaOptions(); track area) {
+            <mat-option [value]="area">{{ area }}</mat-option>
+          }
+        </mat-autocomplete>
+        <mat-hint>e.g. GIDC Vatva</mat-hint>
+        @if (form.controls.area.invalid) {
+          <mat-error>{{ errorFor('area') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Phone number</mat-label>
+        <input matInput formControlName="phoneNumber" type="tel" inputmode="tel" maxlength="20" required autocomplete="tel" />
+        <mat-hint>{{ phonePreview() }}</mat-hint>
+        @if (form.controls.phoneNumber.invalid) {
+          <mat-error>{{ errorFor('phoneNumber') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Email address</mat-label>
+        <input matInput formControlName="emailAddress" type="email" maxlength="256" autocomplete="email" />
+        <mat-hint>Optional</mat-hint>
+        @if (form.controls.emailAddress.invalid) {
+          <mat-error>{{ errorFor('emailAddress') }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <h2 class="form-section-title">Inquiry</h2>
+    <div class="form-grid three">
+      <mat-form-field>
+        <mat-label>Inquiry date</mat-label>
+        <input
+          matInput
+          [matDatepicker]="inquiryPicker"
+          formControlName="inquiryDate"
+          [min]="minDate"
+          [max]="maxDate"
+          placeholder="DD-MM-YYYY"
+          required
+          autocomplete="off"
+        />
+        <mat-datepicker-toggle matIconSuffix [for]="inquiryPicker" />
+        <mat-datepicker #inquiryPicker />
+        @if (form.controls.inquiryDate.invalid) {
+          <mat-error>{{ errorFor('inquiryDate') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Source</mat-label>
+        <mat-select formControlName="source">
+          @for (s of sources; track s.source) {
+            <mat-option [value]="s.source">{{ s.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>How the inquiry reached you</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="status">
+          @if (isConverted()) {
+            <mat-option value="Converted">Converted to client</mat-option>
+          }
+          @for (s of statuses; track s.status) {
+            <mat-option [value]="s.status">{{ s.label }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ isConverted() ? 'Already converted to a client' : statusHint() }}</mat-hint>
+      </mat-form-field>
+    </div>
+
+    <h2 class="form-section-title">Services required</h2>
+    <p class="muted small form-section-help">Tick every service the party asked about.</p>
+    <mat-chip-listbox
+      formControlName="services"
+      multiple
+      class="inquiry-service-picker"
+      aria-label="Services required"
+      (focusout)="form.controls.services.markAsTouched()"
+    >
+      @for (s of services; track s.type) {
+        <mat-chip-option [value]="s.type" [title]="s.name">{{ s.label }}</mat-chip-option>
+      }
+    </mat-chip-listbox>
+    @if (showServicesError()) {
+      <p class="field-error" role="alert">{{ errorFor('services') }}</p>
+    }
+
+    @if (hasOther()) {
+      <div class="form-grid">
+        <mat-form-field class="span-2">
+          <mat-label>Other service details</mat-label>
+          <input matInput formControlName="otherServiceDetails" maxlength="200" required autocomplete="off" />
+          <mat-hint>e.g. Fire NOC, Factory licence, Hazardous waste authorisation</mat-hint>
+          @if (form.controls.otherServiceDetails.invalid) {
+            <mat-error>{{ errorFor('otherServiceDetails') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    }
+
+    <h2 class="form-section-title">Requirement &amp; follow-up</h2>
+    <div class="form-grid">
+      <mat-form-field class="span-2">
+        <mat-label>Requirement details</mat-label>
+        <textarea
+          matInput
+          formControlName="requirement"
+          rows="3"
+          maxlength="2000"
+          placeholder="Industry / product, capacity, plot or project location, deadline, documents they have…"
+        ></textarea>
+        <mat-hint align="end">{{ values().requirement?.length ?? 0 }} / 2000</mat-hint>
+        @if (form.controls.requirement.invalid) {
+          <mat-error>{{ errorFor('requirement') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Next follow-up</mat-label>
+        <input
+          matInput
+          [matDatepicker]="followUpPicker"
+          formControlName="nextFollowUpDate"
+          [min]="minDate"
+          [max]="maxDate"
+          placeholder="DD-MM-YYYY"
+          autocomplete="off"
+        />
+        @if (form.controls.nextFollowUpDate.value) {
+          <button mat-icon-button matIconSuffix type="button" (click)="clearDate('nextFollowUpDate')" aria-label="Clear date">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        <mat-datepicker-toggle matIconSuffix [for]="followUpPicker" />
+        <mat-datepicker #followUpPicker />
+        @if (form.controls.nextFollowUpDate.invalid) {
+          <mat-error>{{ errorFor('nextFollowUpDate') }}</mat-error>
+        } @else {
+          <mat-hint>When to call them back</mat-hint>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Quoted amount</mat-label>
+        <span matTextPrefix>₹&nbsp;</span>
+        <input matInput formControlName="quotedAmount" type="number" min="0" step="1" inputmode="decimal" />
+        <mat-hint>Optional, once a quotation is sent</mat-hint>
+        @if (form.controls.quotedAmount.invalid) {
+          <mat-error>{{ errorFor('quotedAmount') }}</mat-error>
+        }
+      </mat-form-field>
+
+      @if (!isEdit()) {
+        <mat-form-field class="span-2">
+          <mat-label>First remark</mat-label>
+          <textarea
+            matInput
+            formControlName="remark"
+            rows="2"
+            maxlength="1000"
+            placeholder="e.g. Called from GIDC office; wants CTE for a new unit, will send layout plan."
+          ></textarea>
+          <mat-hint>Optional. Add more remarks from the inquiry page as you follow up.</mat-hint>
+          @if (form.controls.remark.invalid) {
+            <mat-error>{{ errorFor('remark') }}</mat-error>
+          }
+        </mat-form-field>
+      }
+    </div>
+
+    <div class="form-actions">
+      <a mat-button [routerLink]="isEdit() && inquiryId() ? ['/inquiries', inquiryId()] : ['/inquiries']">Cancel</a>
+      <button mat-flat-button type="submit" [disabled]="saving()">
+        @if (saving()) {
+          <mat-spinner diameter="18" class="button-spinner" />
+        } @else {
+          <mat-icon>save</mat-icon>
+        }
+        {{ isEdit() ? 'Save changes' : 'Save inquiry' }}
+      </button>
+    </div>
+  </form>
+}

@@ -12,6 +12,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options, TimeProvider t
     public DbSet<ApplicationSetting> ApplicationSettings => Set<ApplicationSetting>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
+    public DbSet<Inquiry> Inquiries => Set<Inquiry>();
+    public DbSet<InquiryRemark> InquiryRemarks => Set<InquiryRemark>();
 
     /// <summary>Read-only: one row per active client service (view <c>vw_ClientServices</c>).</summary>
     public DbSet<ClientServiceView> ClientServices => Set<ClientServiceView>();

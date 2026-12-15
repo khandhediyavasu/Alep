@@ -17,6 +17,7 @@ public sealed class ReminderBackgroundService(
 {
     private DateTime _nextRetrySweepUtc = DateTime.MinValue;
     private DateTime _noDailyRunBeforeUtc = DateTime.MinValue;
+    private DateTime _noInquirySummaryBeforeUtc = DateTime.MinValue;
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -32,6 +33,7 @@ public sealed class ReminderBackgroundService(
             do
             {
                 await TickAsync(stoppingToken);
+                await InquirySummaryTickAsync(stoppingToken);
             }
             while (await timer.WaitForNextTickAsync(stoppingToken));
         }
@@ -87,6 +89,56 @@ public sealed class ReminderBackgroundService(
             logger.LogError(ex, "Reminder scheduler tick failed; it will try again in {Minutes} minutes",
                 ReminderSchedule.FailedRunBackoff.TotalMinutes);
             _noDailyRunBeforeUtc = clock.UtcNow + ReminderSchedule.FailedRunBackoff;
+        }
+    }
+
+    /// <summary>
+    /// Sends the weekly inquiry summary on the chosen day at the reminder run time. Independent of the
+    /// reminder master switch: it has its own on/off in Settings.
+    /// </summary>
+    private async Task InquirySummaryTickAsync(CancellationToken stoppingToken)
+    {
+        if (clock.UtcNow < _noInquirySummaryBeforeUtc)
+            return;
+
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var settings = scope.ServiceProvider.GetRequiredService<ISettingsService>();
+            var enabled = await settings.GetBoolAsync(SettingKeys.InquirySummaryEnabled, stoppingToken);
+            if (!enabled)
+                return;
+
+            var day = InquirySummarySchedule.ParseDay(await settings.GetStringAsync(SettingKeys.InquirySummaryDay, stoppingToken));
+            var runTime = ReminderSchedule.TryParseRunTime(
+                await settings.GetStringAsync(SettingKeys.ReminderRunTime, stoppingToken), out var parsed)
+                ? parsed
+                : ReminderSchedule.DefaultRunTime;
+            var lastSent = ReminderSchedule.ParseLastRunDate(
+                await settings.GetStringAsync(SettingKeys.InquirySummaryLastSentDate, stoppingToken));
+
+            var localNow = clock.LocalNow;
+            if (!InquirySummarySchedule.IsDue(localNow, day, runTime, lastSent, enabled))
+                return;
+
+            var result = await scope.ServiceProvider.GetRequiredService<IInquirySummaryService>()
+                .SendAsync(manual: false, stoppingToken);
+
+            // Mark the week done even if a channel failed: the failure is in Notification History,
+            // and retrying every minute would only repeat it.
+            await settings.SetAsync(SettingKeys.InquirySummaryLastSentDate,
+                ReminderSchedule.FormatLastRunDate(DateOnly.FromDateTime(localNow)), stoppingToken);
+            logger.LogInformation("Weekly inquiry summary: {Message}", result.Message);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Weekly inquiry summary failed; it will try again in {Minutes} minutes",
+                ReminderSchedule.FailedRunBackoff.TotalMinutes);
+            _noInquirySummaryBeforeUtc = clock.UtcNow + ReminderSchedule.FailedRunBackoff;
         }
     }
 

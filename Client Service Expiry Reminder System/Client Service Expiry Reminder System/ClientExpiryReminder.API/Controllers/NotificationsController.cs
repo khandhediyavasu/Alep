@@ -12,7 +12,8 @@ public class NotificationsController(
     INotificationService notifications,
     IReminderSettingsService reminderSettings,
     IDeviceService deviceService,
-    ReminderRunCoordinator coordinator) : ApiControllerBase
+    ReminderRunCoordinator coordinator,
+    IInquirySummaryService inquirySummary) : ApiControllerBase
 {
     /// <summary>Paged notification log, newest first. Dates are business dates (India time).</summary>
     [HttpGet("history")]
@@ -52,6 +53,20 @@ public class NotificationsController(
             ? "No reminders are due today."
             : $"{result.Sent} sent, {result.Failed} failed, {result.AlreadySent} already sent earlier.";
         return OkResponse(result, message);
+    }
+
+    /// <summary>
+    /// Sends the inquiry summary to admins now, on the inquiry channels turned on in Settings
+    /// (even when the weekly summary is off). Does not change the weekly schedule.
+    /// </summary>
+    [HttpPost("inquiry-summary")]
+    [ProducesResponseType<ApiResponse<InquirySummaryResultDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ApiResponse>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<ApiResponse<InquirySummaryResultDto>>> SendInquirySummary(CancellationToken cancellationToken)
+    {
+        var result = await inquirySummary.SendAsync(manual: true, cancellationToken);
+        return OkResponse(result, result.Message);
     }
 
     /// <summary>Sends a test email to the admin recipients (from Settings) and logs it.</summary>

@@ -33,3 +33,13 @@ export class DaysLeftPipe implements PipeTransform {
     return value === null || value === undefined ? '' : describeDays(value);
   }
 }
+
+const INR = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2, minimumFractionDigits: 0 });
+
+/** 150000 → "₹1,50,000". */
+@Pipe({ name: 'inr' })
+export class InrPipe implements PipeTransform {
+  transform(value: number | null | undefined, fallback = '—'): string {
+    return value === null || value === undefined ? fallback : INR.format(value);
+  }
+}
