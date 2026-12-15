@@ -62,11 +62,13 @@ public class FcmPushSenderTests
     [Fact]
     public async Task A_missing_key_file_gives_a_clear_error()
     {
-        var sender = Create(new FirebaseOptions { CredentialsPath = @"Z:\nowhere\firebase-key.json" });
+        // A full path on this OS (Windows or Linux) that does not exist.
+        var missing = Path.Combine(Path.GetTempPath(), $"nowhere-{Guid.NewGuid():N}", "firebase-key.json");
+        var sender = Create(new FirebaseOptions { CredentialsPath = missing });
 
         Assert.True(sender.IsConfigured);
         var ex = await Assert.ThrowsAsync<InvalidOperationException>(() => sender.SendAsync(["fid-1"], new PushMessage("T", "B")));
-        Assert.Equal(@"Firebase service-account file not found: Z:\nowhere\firebase-key.json", ex.Message);
+        Assert.Equal($"Firebase service-account file not found: {missing}", ex.Message);
     }
 
     private static FcmPushSender Create(FirebaseOptions options) =>

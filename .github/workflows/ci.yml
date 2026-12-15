@@ -60,6 +60,31 @@ jobs:
           --logger "trx;LogFileName=api-tests.trx"
           --results-directory TestResults
 
+      # Failed tests as annotations on the run summary (readable without opening the logs).
+      - name: Report failed tests
+        if: failure()
+        working-directory: ${{ env.APP_DIR }}
+        shell: python
+        run: |
+          import glob, os, xml.etree.ElementTree as ET
+
+          def esc_data(s): return s.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+          def esc_prop(s): return esc_data(s).replace(':', '%3A').replace(',', '%2C')
+
+          ns = {'t': 'http://microsoft.com/schemas/VisualStudio/TeamTest/2010'}
+          summary = []
+          for path in glob.glob('TestResults/*.trx'):
+              for result in ET.parse(path).getroot().iterfind('.//t:UnitTestResult', ns):
+                  if result.get('outcome') != 'Failed':
+                      continue
+                  name = result.get('testName', '?')
+                  message = ' '.join((result.findtext('.//t:Message', default='', namespaces=ns) or '').split())[:1500]
+                  print(f'::error title={esc_prop("Test failed: " + name[-180:])}::{esc_data(message)}')
+                  summary.append(f'- **{name}**: {message}')
+          if summary and os.environ.get('GITHUB_STEP_SUMMARY'):
+              with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
+                  out.write('### Failed API tests\n' + '\n'.join(summary) + '\n')
+
       - name: Upload test results
         if: failure()
         uses: actions/upload-artifact@v4
