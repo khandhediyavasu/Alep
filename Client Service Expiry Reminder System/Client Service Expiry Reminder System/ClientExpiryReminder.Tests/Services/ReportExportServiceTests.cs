@@ -16,7 +16,10 @@ public class ReportExportServiceTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 13);
 
-    private readonly InMemoryAppDbContext _db = InMemoryAppDbContext.Create();
+    // The context stamps CreatedAt itself: freeze it at 12-12 20:00 UTC (13-12 India time),
+    // so "added on" in the enquiries export doesn't depend on the day the tests run.
+    private readonly InMemoryAppDbContext _db = InMemoryAppDbContext.Create(
+        new FixedTimeProvider(new DateTimeOffset(2026, 12, 12, 20, 0, 0, TimeSpan.Zero)));
     private readonly ReportExportService _service;
 
     public ReportExportServiceTests()

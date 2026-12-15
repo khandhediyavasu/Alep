@@ -1,0 +1,12 @@
+# Files used on Linux (containers, the server, GitHub Actions) must keep LF line
+# endings, even on a Windows checkout (core.autocrlf=true): CRLF breaks shell
+# scripts and heredocs, the nginx config embedded in the Dockerfile, and .env values.
+Dockerfile          text eol=lf
+*.dockerfile        text eol=lf
+.dockerignore       text eol=lf
+docker-compose*.yml text eol=lf
+*.yml               text eol=lf
+*.yaml              text eol=lf
+.env*               text eol=lf
+*.sh                text eol=lf
+*.conf              text eol=lf

@@ -1,0 +1,121 @@
+# =============================================================================
+# CI: build and test the API and the UI, and check that both Docker images build.
+# Runs on pull requests and on pushes to other branches. Pushes to main run it
+# through deploy.yml instead (once, not twice), so nothing is deployed unless
+# these checks pass.
+# =============================================================================
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+    branches: [main]
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # When deploy.yml calls this, github.workflow is "Deploy", so it never shares a group with a PR run.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  # A newer push to the same PR replaces the running check; never cancel a deploy's own CI.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  APP_DIR: Client Service Expiry Reminder System/Client Service Expiry Reminder System
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  api:
+    name: API - build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: ${{ env.APP_DIR }}/global.json
+
+      # Same as the Docker image: the PDF and Excel exports need real fonts.
+      - name: Install fonts
+        run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends fonts-dejavu-core
+
+      - name: Restore
+        working-directory: ${{ env.APP_DIR }}
+        run: dotnet restore ClientExpiryReminder.Tests/ClientExpiryReminder.Tests.csproj
+
+      - name: Build
+        working-directory: ${{ env.APP_DIR }}
+        run: dotnet build ClientExpiryReminder.Tests/ClientExpiryReminder.Tests.csproj --configuration Release --no-restore
+
+      - name: Test
+        working-directory: ${{ env.APP_DIR }}
+        run: >
+          dotnet test ClientExpiryReminder.Tests/ClientExpiryReminder.Tests.csproj
+          --configuration Release --no-build
+          --logger "trx;LogFileName=api-tests.trx"
+          --results-directory TestResults
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results
+          path: ${{ env.APP_DIR }}/TestResults
+          retention-days: 7
+
+  ui:
+    name: UI - test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ${{ env.APP_DIR }}/ClientExpiryReminder.UI
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.APP_DIR }}/ClientExpiryReminder.UI/package-lock.json
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Unit tests
+        run: npx ng test --watch=false
+
+      - name: Production build
+        run: npx ng build --configuration production
+
+  docker:
+    name: Docker images build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: api
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
+
+      - name: Build web image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: web
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web

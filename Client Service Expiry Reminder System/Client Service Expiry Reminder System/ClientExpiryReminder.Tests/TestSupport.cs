@@ -14,14 +14,22 @@ public sealed class FixedClock(DateOnly today) : IClock
     public TimeZoneInfo TimeZone => TimeZoneInfo.Utc;
 }
 
+/// <summary>A TimeProvider frozen at one UTC instant, so CreatedAt stamps don't depend on the real date.</summary>
+public sealed class FixedTimeProvider(DateTimeOffset utcNow) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => utcNow;
+}
+
 /// <summary>
 /// AppDbContext for the EF in-memory provider. SQL Server serves <c>vw_ClientServices</c> from a
 /// real view; in memory the same unpivot is expressed in LINQ so view-based queries can be tested.
 /// </summary>
-public class InMemoryAppDbContext(DbContextOptions<AppDbContext> options) : AppDbContext(options, TimeProvider.System)
+public class InMemoryAppDbContext(DbContextOptions<AppDbContext> options, TimeProvider? timeProvider = null)
+    : AppDbContext(options, timeProvider ?? TimeProvider.System)
 {
-    public static InMemoryAppDbContext Create() =>
-        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase($"test-{Guid.NewGuid()}").Options);
+    /// <param name="timeProvider">Stamps CreatedAt/UpdatedAt; the real clock when null.</param>
+    public static InMemoryAppDbContext Create(TimeProvider? timeProvider = null) =>
+        new(new DbContextOptionsBuilder<AppDbContext>().UseInMemoryDatabase($"test-{Guid.NewGuid()}").Options, timeProvider);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
