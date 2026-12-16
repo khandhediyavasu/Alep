@@ -51,9 +51,6 @@ public class InquirySaveRequest : IValidatableObject
     [StringLength(2000, ErrorMessage = "Requirement must be at most 2000 characters.")]
     public string? Requirement { get; set; }
 
-    [Range(0, 9_999_999_999.99, ErrorMessage = "Quoted amount must be between 0 and 9,99,99,99,999.")]
-    public decimal? QuotedAmount { get; set; }
-
     public DateOnly? NextFollowUpDate { get; set; }
 
     /// <summary>On create only: a first remark to log with the inquiry.</summary>
@@ -125,7 +122,6 @@ public class InquiryDto
 
     public string? OtherServiceDetails { get; init; }
     public string? Requirement { get; init; }
-    public decimal? QuotedAmount { get; init; }
     public DateOnly? NextFollowUpDate { get; init; }
 
     /// <summary>Open inquiry whose next follow-up date is today or earlier.</summary>

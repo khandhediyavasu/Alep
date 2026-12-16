@@ -178,9 +178,6 @@
         <th mat-header-cell *matHeaderCellDef>Status</th>
         <td mat-cell *matCellDef="let i">
           <span [class]="'inquiry-status inquiry-' + i.status">{{ i.statusLabel }}</span>
-          @if (i.quotedAmount != null) {
-            <div class="muted small nowrap">{{ i.quotedAmount | inr }}</div>
-          }
         </td>
       </ng-container>
 

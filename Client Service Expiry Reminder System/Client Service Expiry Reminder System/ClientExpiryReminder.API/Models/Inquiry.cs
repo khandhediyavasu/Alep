@@ -38,9 +38,6 @@ public class Inquiry : IHasCreatedAt, IHasUpdatedAt
     /// <summary>What the party needs, in their words: capacity, location, deadline, etc.</summary>
     public string? Requirement { get; set; }
 
-    /// <summary>Amount quoted (INR), once a quotation is sent.</summary>
-    public decimal? QuotedAmount { get; set; }
-
     /// <summary>When to call them back. Due follow-ups are highlighted in the list.</summary>
     public DateOnly? NextFollowUpDate { get; set; }
 

@@ -19,7 +19,6 @@ public class InquiryConfiguration : IEntityTypeConfiguration<Inquiry>
                 "[Status] IN ('New', 'FollowUp', 'QuotationSent', 'Confirmed', 'Converted', 'Lost')");
             t.HasCheckConstraint("CK_Inquiries_Source",
                 "[Source] IN ('PhoneCall', 'WalkIn', 'Email', 'WhatsApp', 'Reference', 'Website', 'Other')");
-            t.HasCheckConstraint("CK_Inquiries_QuotedAmount", "[QuotedAmount] IS NULL OR [QuotedAmount] >= 0");
             t.HasCheckConstraint("CK_Inquiries_InquiryDate_Range", "[InquiryDate] BETWEEN '2000-01-01' AND '2099-12-31'");
             t.HasCheckConstraint("CK_Inquiries_NextFollowUpDate_Range",
                 "[NextFollowUpDate] BETWEEN '2000-01-01' AND '2099-12-31'");
@@ -38,7 +37,6 @@ public class InquiryConfiguration : IEntityTypeConfiguration<Inquiry>
         builder.Property(i => i.EmailAddress).HasMaxLength(256);
         builder.Property(i => i.OtherServiceDetails).HasMaxLength(200);
         builder.Property(i => i.Requirement).HasMaxLength(2000);
-        builder.Property(i => i.QuotedAmount).HasPrecision(12, 2);
 
         builder.Property(i => i.Status).HasConversion<string>().HasMaxLength(20).IsUnicode(false);
         builder.Property(i => i.Source).HasConversion<string>().HasMaxLength(20).IsUnicode(false);

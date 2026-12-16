@@ -25,7 +25,7 @@ import {
 import { InquiryApiService } from '../../../services/inquiry-api.service';
 import { ConfirmDialogService } from '../../../shared/components/confirm-dialog';
 import { PageHeader } from '../../../shared/components/page-header';
-import { DmyDatePipe, IndianPhonePipe, InrPipe, TimestampPipe } from '../../../shared/pipes/display.pipes';
+import { DmyDatePipe, IndianPhonePipe, TimestampPipe } from '../../../shared/pipes/display.pipes';
 
 /** Ready-made remarks for the most common follow-up outcomes; a click fills the box. */
 const QUICK_REMARKS: readonly string[] = [
@@ -57,7 +57,6 @@ const QUICK_REMARKS: readonly string[] = [
     PageHeader,
     DmyDatePipe,
     IndianPhonePipe,
-    InrPipe,
     TimestampPipe,
   ],
   templateUrl: './inquiry-detail.html',

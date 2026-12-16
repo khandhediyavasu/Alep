@@ -23,7 +23,6 @@ public static class InquiryMapper
         Services = inquiry.Services.Select(s => s.ServiceType).Order().ToList(),
         OtherServiceDetails = inquiry.OtherServiceDetails,
         Requirement = inquiry.Requirement,
-        QuotedAmount = inquiry.QuotedAmount,
         NextFollowUpDate = inquiry.NextFollowUpDate,
         IsFollowUpDue = Inquiry.IsOpen(inquiry.Status) && inquiry.NextFollowUpDate is { } next && next <= today,
         Remarks = inquiry.Remarks
@@ -70,7 +69,6 @@ public static class InquiryMapper
         inquiry.InquiryDate = request.InquiryDate ?? (inquiry.Id == 0 ? today : inquiry.InquiryDate);
         inquiry.Source = request.Source;
         inquiry.Requirement = NullIfBlank(request.Requirement);
-        inquiry.QuotedAmount = request.QuotedAmount;
         inquiry.NextFollowUpDate = request.NextFollowUpDate;
 
         var wanted = (request.Services ?? []).Distinct().ToHashSet();

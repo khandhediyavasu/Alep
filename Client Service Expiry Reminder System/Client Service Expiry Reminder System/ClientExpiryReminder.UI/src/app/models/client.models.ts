@@ -64,6 +64,8 @@ export interface Client {
   /** Normalised 10-digit mobile number. */
   phoneNumber: string;
   emailAddress: string;
+  /** ID with the Gujarat Pollution Control Board. */
+  gpcbId: string | null;
   cteExpiryDate: string | null;
   ccaExpiryDate: string | null;
   cgwaExpiryDate: string | null;
@@ -87,6 +89,8 @@ export interface ClientSaveRequest {
   area: string;
   phoneNumber: string;
   emailAddress: string;
+  /** ID with the Gujarat Pollution Control Board. */
+  gpcbId: string | null;
   cteExpiryDate: string | null;
   ccaExpiryDate: string | null;
   cgwaExpiryDate: string | null;

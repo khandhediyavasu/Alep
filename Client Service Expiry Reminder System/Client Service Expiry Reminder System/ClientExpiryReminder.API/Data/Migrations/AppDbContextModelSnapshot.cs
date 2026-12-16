@@ -105,6 +105,10 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<string>("GpcbId")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")
@@ -386,10 +390,6 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(10)");
 
-                    b.Property<decimal?>("QuotedAmount")
-                        .HasPrecision(12, 2)
-                        .HasColumnType("decimal(12,2)");
-
                     b.Property<string>("Requirement")
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
@@ -446,8 +446,6 @@ namespace ClientExpiryReminder.API.Data.Migrations
                             t.HasCheckConstraint("CK_Inquiries_NextFollowUpDate_Range", "[NextFollowUpDate] BETWEEN '2000-01-01' AND '2099-12-31'");
 
                             t.HasCheckConstraint("CK_Inquiries_PhoneNumber", "[PhoneNumber] LIKE '[6-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]'");
-
-                            t.HasCheckConstraint("CK_Inquiries_QuotedAmount", "[QuotedAmount] IS NULL OR [QuotedAmount] >= 0");
 
                             t.HasCheckConstraint("CK_Inquiries_Source", "[Source] IN ('PhoneCall', 'WalkIn', 'Email', 'WhatsApp', 'Reference', 'Website', 'Other')");
 

@@ -53,7 +53,6 @@ type FieldName =
   | 'services'
   | 'otherServiceDetails'
   | 'requirement'
-  | 'quotedAmount'
   | 'nextFollowUpDate'
   | 'remark';
 
@@ -67,7 +66,6 @@ const LABELS: Record<FieldName, string> = {
   services: 'Services',
   otherServiceDetails: 'Other service details',
   requirement: 'Requirement',
-  quotedAmount: 'Quoted amount',
   nextFollowUpDate: 'Next follow-up',
   remark: 'Remark',
 };
@@ -138,7 +136,6 @@ export class InquiryForm implements OnInit, HasUnsavedChanges {
       services: new FormControl<InquiryServiceType[]>([], { nonNullable: true, validators: Validators.required }),
       otherServiceDetails: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(200)] }),
       requirement: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(2000)] }),
-      quotedAmount: new FormControl<number | null>(null, [Validators.min(0), Validators.max(9_999_999_999.99)]),
       nextFollowUpDate: new FormControl<Date | null>(null),
       remark: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(1000)] }),
     },
@@ -217,7 +214,6 @@ export class InquiryForm implements OnInit, HasUnsavedChanges {
     if (errors['maxlength']) return `${label} must be at most ${errors['maxlength'].requiredLength} characters.`;
     if (errors['indianMobile']) return 'Enter a valid 10-digit Indian mobile number (starting with 6, 7, 8 or 9).';
     if (errors['email']) return 'Enter a valid email address.';
-    if (errors['min'] || errors['max']) return `${label} must be between 0 and 9,99,99,99,999.`;
     if (errors['matDatepickerParse']) return 'Enter the date as DD-MM-YYYY.';
     if (errors['matDatepickerMin'] || errors['matDatepickerMax']) return 'Date must be between 01-01-2000 and 31-12-2099.';
     return `${label} is not valid.`;
@@ -247,7 +243,6 @@ export class InquiryForm implements OnInit, HasUnsavedChanges {
       services: v.services,
       otherServiceDetails: v.services.includes('Other') ? v.otherServiceDetails.trim() || null : null,
       requirement: v.requirement.trim() || null,
-      quotedAmount: v.quotedAmount ?? null,
       nextFollowUpDate: toApiDate(v.nextFollowUpDate),
       remark: this.isEdit() ? null : v.remark.trim() || null,
     };
@@ -300,7 +295,6 @@ export class InquiryForm implements OnInit, HasUnsavedChanges {
             services: [...inquiry.services],
             otherServiceDetails: inquiry.otherServiceDetails ?? '',
             requirement: inquiry.requirement ?? '',
-            quotedAmount: inquiry.quotedAmount,
             nextFollowUpDate: fromApiDate(inquiry.nextFollowUpDate),
             remark: '',
           });

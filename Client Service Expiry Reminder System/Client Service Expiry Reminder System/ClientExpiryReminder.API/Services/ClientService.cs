@@ -46,6 +46,8 @@ public class ClientService(
 
     public async Task<ClientDto> CreateClientAsync(ClientSaveRequest request, CancellationToken cancellationToken = default)
     {
+        await EnsureEmailIsFreeAsync(clients, request.EmailAddress, null, cancellationToken);
+
         var client = new Client();
         ClientMapper.Apply(request, client);
 
@@ -60,6 +62,10 @@ public class ClientService(
     {
         var client = await clients.GetForUpdateAsync(id, cancellationToken)
                      ?? throw NotFoundException.For("Client", id);
+
+        // Only when the email changes, so clients that already shared one can still be edited.
+        if (!string.Equals(client.EmailAddress, request.EmailAddress.Trim(), StringComparison.OrdinalIgnoreCase))
+            await EnsureEmailIsFreeAsync(clients, request.EmailAddress, id, cancellationToken);
 
         ClientMapper.Apply(request, client);
         await clients.SaveChangesAsync(cancellationToken);
@@ -82,6 +88,14 @@ public class ClientService(
 
     public Task<IReadOnlyList<string>> GetAreasAsync(CancellationToken cancellationToken = default) =>
         clients.GetAreasAsync(cancellationToken);
+
+    /// <summary>Two clients cannot have the same email address (deleted clients don't count).</summary>
+    internal static async Task EnsureEmailIsFreeAsync(
+        IClientRepository clients, string emailAddress, int? exceptId, CancellationToken cancellationToken)
+    {
+        if (await clients.GetNameByEmailAsync(emailAddress, exceptId, cancellationToken) is { } name)
+            throw BusinessValidationException.ForField("emailAddress", $"This email address is already used by {name}.");
+    }
 
     private Task<int> GetExpiringSoonDaysAsync(CancellationToken cancellationToken) =>
         settings.GetIntAsync(SettingKeys.ReminderExpiringSoonDays, cancellationToken);

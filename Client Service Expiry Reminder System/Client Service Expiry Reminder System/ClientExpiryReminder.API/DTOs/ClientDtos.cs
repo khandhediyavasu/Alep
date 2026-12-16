@@ -29,6 +29,11 @@ public class ClientSaveRequest : IValidatableObject
     [RegularExpression(@"^\s*[^@\s]+@[^@\s]+\.[^@\s]{2,}\s*$", ErrorMessage = ValidationMessages.InvalidEmail)]
     public string EmailAddress { get; set; } = string.Empty;
 
+    /// <summary>The client's ID with the Gujarat Pollution Control Board. Optional.</summary>
+    /// <example>12345</example>
+    [StringLength(50, ErrorMessage = "GPCB ID must be at most 50 characters.")]
+    public string? GpcbId { get; set; }
+
     /// <summary>CTE valid upto (yyyy-MM-dd). Null if the client has no CTE.</summary>
     /// <example>2026-12-31</example>
     public DateOnly? CTEExpiryDate { get; set; }
@@ -151,6 +156,9 @@ public class ClientDto
     public string PhoneNumber { get; init; } = string.Empty;
 
     public string EmailAddress { get; init; } = string.Empty;
+
+    /// <summary>The client's ID with the Gujarat Pollution Control Board. Null when not known.</summary>
+    public string? GpcbId { get; init; }
     public DateOnly? CTEExpiryDate { get; init; }
     public DateOnly? CCAExpiryDate { get; init; }
     public DateOnly? CGWAExpiryDate { get; init; }

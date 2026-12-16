@@ -146,6 +146,23 @@ public class InquiryServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Convert_RejectsAnEmailAnotherClientUses()
+    {
+        ClientSaveRequest Client(string name) => new()
+        {
+            ClientName = name, Area = "X", PhoneNumber = "9876543210", EmailAddress = "a@example.com", CTEExpiryDate = Today
+        };
+        var first = await _service.CreateInquiryAsync(Request("First", InquiryServiceType.CTE));
+        var second = await _service.CreateInquiryAsync(Request("Second", InquiryServiceType.CTE));
+        await _service.ConvertToClientAsync(first.Id, Client("First"));
+
+        var error = await Assert.ThrowsAsync<BusinessValidationException>(() => _service.ConvertToClientAsync(second.Id, Client("Second")));
+
+        Assert.Contains("emailAddress", error.Errors.Keys);
+        Assert.Equal(InquiryStatus.New, (await _service.GetInquiryAsync(second.Id)).Status);
+    }
+
+    [Fact]
     public async Task ConvertedInquiry_StaysConvertedOnEdit()
     {
         var created = await _service.CreateInquiryAsync(Request("ABC", InquiryServiceType.CTE));

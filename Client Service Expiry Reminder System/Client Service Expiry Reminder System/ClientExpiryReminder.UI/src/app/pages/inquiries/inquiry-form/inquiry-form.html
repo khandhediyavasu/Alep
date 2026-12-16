@@ -192,16 +192,6 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
-        <mat-label>Quoted amount</mat-label>
-        <span matTextPrefix>₹&nbsp;</span>
-        <input matInput formControlName="quotedAmount" type="number" min="0" step="1" inputmode="decimal" />
-        <mat-hint>Optional, once a quotation is sent</mat-hint>
-        @if (form.controls.quotedAmount.invalid) {
-          <mat-error>{{ errorFor('quotedAmount') }}</mat-error>
-        }
-      </mat-form-field>
-
       @if (!isEdit()) {
         <mat-form-field class="span-2">
           <mat-label>First remark</mat-label>

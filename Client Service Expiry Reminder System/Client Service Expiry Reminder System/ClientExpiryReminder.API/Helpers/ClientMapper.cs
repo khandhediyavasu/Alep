@@ -18,6 +18,7 @@ public static class ClientMapper
             Area = client.Area,
             PhoneNumber = client.PhoneNumber,
             EmailAddress = client.EmailAddress,
+            GpcbId = client.GpcbId,
             CTEExpiryDate = client.CTEExpiryDate,
             CCAExpiryDate = client.CCAExpiryDate,
             CGWAExpiryDate = client.CGWAExpiryDate,
@@ -69,6 +70,7 @@ public static class ClientMapper
         client.Area = request.Area.Trim();
         client.PhoneNumber = PhoneNumberHelper.Normalize(request.PhoneNumber);
         client.EmailAddress = request.EmailAddress.Trim();
+        client.GpcbId = string.IsNullOrWhiteSpace(request.GpcbId) ? null : request.GpcbId.Trim();
         client.CTEExpiryDate = request.CTEExpiryDate;
         client.CCAExpiryDate = request.CCAExpiryDate;
         client.CGWAExpiryDate = request.CGWAExpiryDate;

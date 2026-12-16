@@ -51,6 +51,8 @@
         <dd><a [href]="'tel:+91' + c.phoneNumber">{{ c.phoneNumber | indianPhone }}</a></dd>
         <dt>Email</dt>
         <dd><a [href]="'mailto:' + c.emailAddress">{{ c.emailAddress }}</a></dd>
+        <dt>GPCB ID</dt>
+        <dd>{{ c.gpcbId || '—' }}</dd>
         <dt>Added</dt>
         <dd>{{ c.createdAt | timestamp }}</dd>
         <dt>Last updated</dt>

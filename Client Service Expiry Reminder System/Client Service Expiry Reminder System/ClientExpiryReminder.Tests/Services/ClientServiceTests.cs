@@ -124,6 +124,67 @@ public class ClientServiceTests : IDisposable
         OtherServices = others.ToList()
     };
 
+    private static async Task AssertEmailTakenAsync(Func<Task> save, string by)
+    {
+        var error = await Assert.ThrowsAsync<BusinessValidationException>(save);
+        Assert.Equal($"This email address is already used by {by}.", Assert.Single(error.Errors["emailAddress"]));
+    }
+
+    [Fact]
+    public async Task Email_used_by_another_client_is_rejected_on_create_and_update()
+    {
+        await _service.CreateClientAsync(FireCo());
+        var other = await AddAsync("Om Textiles", "Naroda", "9000000003", cte: 30);
+
+        var request = FireCo();
+        request.ClientName = "Second Co";
+        request.EmailAddress = " FIRE@Example.com ";
+        await AssertEmailTakenAsync(() => _service.CreateClientAsync(request), "Fire Co");
+        await AssertEmailTakenAsync(() => _service.UpdateClientAsync(other.Id, request), "Fire Co");
+
+        Assert.Equal(2, (await ListAsync(new ClientQueryParameters())).TotalCount);
+        Assert.Equal("omtextiles@example.com", (await _service.GetClientAsync(other.Id)).EmailAddress);
+    }
+
+    [Fact]
+    public async Task Client_keeps_its_own_email_and_a_deleted_clients_email_can_be_reused()
+    {
+        var created = await _service.CreateClientAsync(FireCo());
+        await _service.UpdateClientAsync(created.Id, FireCo());
+
+        await _service.DeleteClientAsync(created.Id);
+        await _service.CreateClientAsync(FireCo());
+    }
+
+    [Fact]
+    public async Task Clients_that_already_share_an_email_can_still_be_edited()
+    {
+        var first = await _service.CreateClientAsync(FireCo());
+        var second = await AddAsync("Om Textiles", "Naroda", "9000000003", cte: 30);
+        (await _db.Clients.SingleAsync(c => c.Id == second.Id)).EmailAddress = first.EmailAddress; // saved before the rule
+        await _db.SaveChangesAsync();
+
+        var request = FireCo();
+        request.Area = "Sanand";
+        Assert.Equal("Sanand", (await _service.UpdateClientAsync(second.Id, request)).Area);
+    }
+
+    [Fact]
+    public async Task Gpcb_id_is_trimmed_can_be_changed_and_blank_clears_it()
+    {
+        var request = FireCo();
+        request.GpcbId = " 12345 ";
+        var created = await _service.CreateClientAsync(request);
+        Assert.Equal("12345", created.GpcbId);
+
+        request.GpcbId = "67890";
+        await _service.UpdateClientAsync(created.Id, request);
+        Assert.Equal("67890", (await _service.GetClientAsync(created.Id)).GpcbId);
+
+        request.GpcbId = "  ";
+        Assert.Null((await _service.UpdateClientAsync(created.Id, request)).GpcbId);
+    }
+
     [Fact]
     public async Task Several_other_services_are_saved_and_listed_with_the_services()
     {
