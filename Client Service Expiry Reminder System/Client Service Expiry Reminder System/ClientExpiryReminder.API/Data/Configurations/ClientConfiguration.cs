@@ -35,6 +35,7 @@ public class ClientConfiguration : IEntityTypeConfiguration<Client>
         builder.Property(c => c.Area).HasMaxLength(100).IsRequired();
         builder.Property(c => c.PhoneNumber).HasMaxLength(10).IsUnicode(false).IsRequired();
         builder.Property(c => c.EmailAddress).HasMaxLength(256).IsRequired();
+        builder.Property(c => c.GpcbId).HasMaxLength(50);
         builder.Navigation(c => c.OtherServices).AutoInclude();
         builder.Property(c => c.AccountStatus)
             .HasConversion<string>()

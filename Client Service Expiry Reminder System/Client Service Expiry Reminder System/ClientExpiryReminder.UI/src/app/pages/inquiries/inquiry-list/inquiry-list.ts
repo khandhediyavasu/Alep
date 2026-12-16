@@ -37,7 +37,7 @@ import {
 import { InquiryApiService } from '../../../services/inquiry-api.service';
 import { ConfirmDialogService } from '../../../shared/components/confirm-dialog';
 import { PageHeader } from '../../../shared/components/page-header';
-import { DmyDatePipe, IndianPhonePipe, InrPipe } from '../../../shared/pipes/display.pipes';
+import { DmyDatePipe, IndianPhonePipe } from '../../../shared/pipes/display.pipes';
 
 /** 'Open' = every status still to be won or lost. */
 type StatusFilter = InquiryStatus | 'Open';
@@ -57,7 +57,6 @@ const DEFAULT_PAGE_SIZE = 10;
   imports: [
     ReactiveFormsModule,
     RouterLink,
-    InrPipe,
     MatTableModule,
     MatSortModule,
     MatPaginatorModule,

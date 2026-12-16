@@ -145,6 +145,8 @@ public class InquiryService(
         if (inquiry.Status == InquiryStatus.Converted)
             throw new ConflictException($"{Inquiry.FormatNumber(inquiry.Id)} is already converted to a client.");
 
+        await ClientService.EnsureEmailIsFreeAsync(clients, request.EmailAddress, null, cancellationToken);
+
         var client = new Client();
         ClientMapper.Apply(request, client);
         await clients.AddAsync(client, cancellationToken);

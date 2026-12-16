@@ -138,6 +138,17 @@ public class ClientSaveRequestValidationTests
         Assert.Contains(results, r => r.ErrorMessage == ValidationMessages.InvalidMobile);
     }
 
+    [Fact]
+    public void Gpcb_id_is_optional_and_at_most_50_characters()
+    {
+        var request = ValidRequest();
+        request.GpcbId = new string('1', 50);
+        Assert.Empty(Validate(request));
+
+        request.GpcbId = new string('1', 51);
+        Assert.True(HasError(Validate(request), nameof(ClientSaveRequest.GpcbId)));
+    }
+
     [Theory]
     [InlineData("abc")]
     [InlineData("abc@")]

@@ -58,7 +58,7 @@ import { HasUnsavedChanges } from '../../../guards/unsaved-changes.guard';
 import { PageHeader } from '../../../shared/components/page-header';
 import { emailValidator, indianMobileValidator, requiredTrimmedValidator } from '../../../shared/validators/app-validators';
 
-type FieldName = 'clientName' | 'area' | 'phoneNumber' | 'emailAddress' | DateFieldName;
+type FieldName = 'clientName' | 'area' | 'phoneNumber' | 'emailAddress' | 'gpcbId' | DateFieldName;
 type DateFieldName = 'cteExpiryDate' | 'ccaExpiryDate' | 'cgwaExpiryDate';
 type OtherFieldName = 'serviceName' | 'expiryDate';
 
@@ -73,6 +73,7 @@ const LABELS: Record<FieldName, string> = {
   area: 'Area',
   phoneNumber: 'Phone number',
   emailAddress: 'Email address',
+  gpcbId: 'GPCB ID',
   cteExpiryDate: 'CTE valid upto',
   ccaExpiryDate: 'CCA valid upto',
   cgwaExpiryDate: 'CGWA valid upto',
@@ -180,6 +181,7 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
         nonNullable: true,
         validators: [requiredTrimmedValidator, Validators.maxLength(256), emailValidator],
       }),
+      gpcbId: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(50)] }),
       accountStatus: new FormControl<ClientAccountStatus>('Active', { nonNullable: true }),
       cteExpiryDate: new FormControl<Date | null>(null),
       ccaExpiryDate: new FormControl<Date | null>(null),
@@ -345,6 +347,7 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
       area: v.area.trim(),
       phoneNumber: v.phoneNumber.trim(),
       emailAddress: v.emailAddress.trim(),
+      gpcbId: v.gpcbId.trim() || null,
       accountStatus: v.accountStatus,
       cteExpiryDate: toApiDate(v.cteExpiryDate),
       ccaExpiryDate: toApiDate(v.ccaExpiryDate),
@@ -418,6 +421,7 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
             area: inquiry.area,
             phoneNumber: inquiry.phoneNumber,
             emailAddress: inquiry.emailAddress ?? '',
+            gpcbId: '',
             accountStatus: 'Active',
             cteExpiryDate: null,
             ccaExpiryDate: null,
@@ -455,6 +459,7 @@ export class ClientForm implements OnInit, HasUnsavedChanges {
             area: client.area,
             phoneNumber: client.phoneNumber,
             emailAddress: client.emailAddress,
+            gpcbId: client.gpcbId ?? '',
             accountStatus: client.accountStatus ?? 'Active',
             cteExpiryDate: fromApiDate(client.cteExpiryDate),
             ccaExpiryDate: fromApiDate(client.ccaExpiryDate),

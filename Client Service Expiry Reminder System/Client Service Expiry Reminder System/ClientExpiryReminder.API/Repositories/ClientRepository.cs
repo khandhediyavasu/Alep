@@ -24,6 +24,9 @@ public interface IClientRepository : IRepository<Client>
 
     /// <summary>Distinct areas of active clients, alphabetically (for filter drop-downs).</summary>
     Task<IReadOnlyList<string>> GetAreasAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Name of an active client, other than <paramref name="exceptId"/>, with this email address (ignoring case). Null if none.</summary>
+    Task<string?> GetNameByEmailAsync(string emailAddress, int? exceptId, CancellationToken cancellationToken = default);
 }
 
 public class ClientRepository(AppDbContext db) : Repository<Client>(db), IClientRepository
@@ -67,6 +70,16 @@ public class ClientRepository(AppDbContext db) : Repository<Client>(db), IClient
 
     public async Task<IReadOnlyList<string>> GetAreasAsync(CancellationToken cancellationToken = default) =>
         await Set.AsNoTracking().Select(c => c.Area).Distinct().OrderBy(a => a).ToListAsync(cancellationToken);
+
+    public Task<string?> GetNameByEmailAsync(string emailAddress, int? exceptId, CancellationToken cancellationToken = default)
+    {
+        var email = emailAddress.Trim().ToLowerInvariant();
+        return Set.AsNoTracking()
+            .Where(c => c.EmailAddress.ToLower() == email && (exceptId == null || c.Id != exceptId))
+            .OrderBy(c => c.Id)
+            .Select(c => c.ClientName)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
 
     internal static IQueryable<Client> ApplyFilters(
         IQueryable<Client> clients, ClientQueryParameters query, DateOnly today, int expiringSoonDays)

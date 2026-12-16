@@ -79,7 +79,6 @@ export interface Inquiry {
   services: InquiryServiceType[];
   otherServiceDetails: string | null;
   requirement: string | null;
-  quotedAmount: number | null;
   nextFollowUpDate: string | null;
   isFollowUpDue: boolean;
   /** Newest first. */
@@ -104,7 +103,6 @@ export interface InquirySaveRequest {
   services: InquiryServiceType[];
   otherServiceDetails: string | null;
   requirement: string | null;
-  quotedAmount: number | null;
   nextFollowUpDate: string | null;
   /** On create only: first remark. */
   remark?: string | null;

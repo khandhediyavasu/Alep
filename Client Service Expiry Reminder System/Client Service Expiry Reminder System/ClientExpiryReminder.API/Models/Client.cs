@@ -11,6 +11,9 @@ public class Client : IHasCreatedAt, IHasUpdatedAt
 
     public string EmailAddress { get; set; } = string.Empty;
 
+    /// <summary>The client's ID with the Gujarat Pollution Control Board. Null when not known.</summary>
+    public string? GpcbId { get; set; }
+
     /// <summary>Active, On hold or Inactive, chosen by the user. Only Active clients get automatic reminders.</summary>
     public ClientAccountStatus AccountStatus { get; set; } = ClientAccountStatus.Active;
 

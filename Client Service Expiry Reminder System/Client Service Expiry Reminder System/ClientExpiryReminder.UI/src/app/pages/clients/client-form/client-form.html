@@ -73,11 +73,20 @@
         }
       </mat-form-field>
 
-      <mat-form-field class="span-2">
+      <mat-form-field>
         <mat-label>Email address</mat-label>
         <input matInput formControlName="emailAddress" type="email" maxlength="256" required autocomplete="email" />
         @if (form.controls.emailAddress.invalid) {
           <mat-error>{{ errorFor('emailAddress') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>GPCB ID</mat-label>
+        <input matInput formControlName="gpcbId" maxlength="50" autocomplete="off" />
+        <mat-hint>Optional</mat-hint>
+        @if (form.controls.gpcbId.invalid) {
+          <mat-error>{{ errorFor('gpcbId') }}</mat-error>
         }
       </mat-form-field>
     </div>
