@@ -49,6 +49,12 @@ public class Inquiry : IHasCreatedAt, IHasUpdatedAt
     public Client? ConvertedClient { get; set; }
     public DateTime? ConvertedAt { get; set; }
 
+    /// <summary>
+    /// When the thank-you letter (documents required) was last emailed to the inquirer. The automatic send
+    /// on a new inquiry happens only while this is null.
+    /// </summary>
+    public DateTime? ThankYouEmailSentAt { get; set; }
+
     public DateTime CreatedAt { get; set; }
     public DateTime UpdatedAt { get; set; }
 

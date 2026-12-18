@@ -7,7 +7,7 @@ namespace ClientExpiryReminder.API.Controllers;
 /// <summary>Inquiries from prospective clients: track them, log follow-up remarks, convert confirmed ones into clients.</summary>
 [Route("api/inquiries")]
 [ProducesResponseType<ApiResponse>(StatusCodes.Status400BadRequest)]
-public class InquiriesController(IInquiryService inquiryService) : ApiControllerBase
+public class InquiriesController(IInquiryService inquiryService, IInquiryEmailService inquiryEmail) : ApiControllerBase
 {
     /// <summary>Searches, filters, sorts and pages inquiries (newest first by default).</summary>
     [HttpGet]
@@ -29,13 +29,35 @@ public class InquiriesController(IInquiryService inquiryService) : ApiController
     public async Task<ActionResult<ApiResponse<InquiryDto>>> GetInquiry(int id, CancellationToken cancellationToken) =>
         OkResponse(await inquiryService.GetInquiryAsync(id, cancellationToken));
 
+    /// <summary>
+    /// Saves a new inquiry. When it has an email address, the thank-you letter is emailed to it straight away;
+    /// the message says whether that worked (the inquiry is saved either way).
+    /// </summary>
     [HttpPost]
     [ProducesResponseType<ApiResponse<InquiryDto>>(StatusCodes.Status201Created)]
     public async Task<ActionResult<ApiResponse<InquiryDto>>> CreateInquiry(
         [FromBody] InquirySaveRequest request, CancellationToken cancellationToken)
     {
         var inquiry = await inquiryService.CreateInquiryAsync(request, cancellationToken);
-        return CreatedResponse(nameof(GetInquiry), new { id = inquiry.Id }, inquiry, "Inquiry saved successfully.");
+        var message = "Inquiry saved successfully.";
+        if (inquiry.EmailAddress is not null)
+        {
+            var email = await inquiryEmail.SendThankYouAsync(inquiry.Id, manual: false, cancellationToken);
+            inquiry = email.Inquiry;
+            if (email.Message.Length > 0)
+                message += " " + email.Message;
+        }
+        return CreatedResponse(nameof(GetInquiry), new { id = inquiry.Id }, inquiry, message);
+    }
+
+    /// <summary>Emails the thank-you letter (documents required) to the inquiry's email address, again if already sent.</summary>
+    [HttpPost("{id:int}/thank-you-email")]
+    [ProducesResponseType<ApiResponse<InquiryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<InquiryDto>>> SendThankYouEmail(int id, CancellationToken cancellationToken)
+    {
+        var result = await inquiryEmail.SendThankYouAsync(id, manual: true, cancellationToken);
+        return OkResponse(result.Inquiry, result.Message);
     }
 
     [HttpPut("{id:int}")]

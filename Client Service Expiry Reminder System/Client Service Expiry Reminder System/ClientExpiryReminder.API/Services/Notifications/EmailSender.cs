@@ -56,7 +56,11 @@ public sealed class SmtpEmailSender(
             return;
         }
 
-        using var client = new SmtpClient { Timeout = _options.TimeoutSeconds * 1000 };
+        using var client = new SmtpClient
+        {
+            Timeout = _options.TimeoutSeconds * 1000,
+            CheckCertificateRevocation = _options.CheckCertificateRevocation,
+        };
         await client.ConnectAsync(_options.Host!, _options.Port, ParseSecurity(_options.Security), cancellationToken);
         if (!string.IsNullOrWhiteSpace(_options.UserName))
             await client.AuthenticateAsync(_options.UserName, _options.Password ?? string.Empty, cancellationToken);

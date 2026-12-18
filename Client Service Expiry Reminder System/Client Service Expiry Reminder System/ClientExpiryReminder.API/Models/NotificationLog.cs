@@ -13,6 +13,9 @@ public class NotificationLog : IHasCreatedAt
     public int? ClientId { get; set; }
     public Client? Client { get; set; }
 
+    /// <summary>The inquiry an <see cref="NotificationType.InquiryThankYou"/> email was sent for.</summary>
+    public int? InquiryId { get; set; }
+
     public ServiceType? ServiceType { get; set; }
 
     /// <summary>For ServiceType Other: the ClientOtherServices row reminded about (kept if that service is removed later).</summary>

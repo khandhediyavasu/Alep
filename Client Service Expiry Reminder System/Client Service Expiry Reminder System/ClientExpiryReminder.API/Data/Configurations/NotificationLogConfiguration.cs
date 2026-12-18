@@ -10,7 +10,7 @@ public class NotificationLogConfiguration : IEntityTypeConfiguration<Notificatio
     {
         builder.ToTable("NotificationLogs", t =>
         {
-            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary')");
+            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary', 'InquiryThankYou')");
             t.HasCheckConstraint("CK_NotificationLogs_ServiceType", "[ServiceType] IN ('CTE', 'CCA', 'CGWA', 'Other')");
             t.HasCheckConstraint("CK_NotificationLogs_NotificationChannel",
                 "[NotificationChannel] IN ('Push', 'Email', 'ClientEmail', 'ClientPush')");
@@ -49,6 +49,12 @@ public class NotificationLogConfiguration : IEntityTypeConfiguration<Notificatio
             .OnDelete(DeleteBehavior.Restrict)   // clients are soft-deleted; history is kept
             .HasConstraintName("FK_NotificationLogs_Clients");
 
+        builder.HasOne<Inquiry>()
+            .WithMany()
+            .HasForeignKey(n => n.InquiryId)
+            .OnDelete(DeleteBehavior.Restrict)   // inquiries are soft-deleted; history is kept
+            .HasConstraintName("FK_NotificationLogs_Inquiries");
+
         // Database-level guarantee: one reminder per client / service / expiry date / interval / channel.
         // OtherServiceId tells a client's other services apart (null for CTE / CCA / CGWA).
         builder.HasIndex(n => new { n.ClientId, n.ServiceType, n.OtherServiceId, n.ExpiryDate, n.ReminderDays, n.NotificationChannel })
@@ -58,6 +64,9 @@ public class NotificationLogConfiguration : IEntityTypeConfiguration<Notificatio
 
         builder.HasIndex(n => n.CreatedAt).IsDescending().HasDatabaseName("IX_NotificationLogs_CreatedAt");
         builder.HasIndex(n => n.ClientId).HasDatabaseName("IX_NotificationLogs_ClientId");
+        builder.HasIndex(n => n.InquiryId)
+            .HasDatabaseName("IX_NotificationLogs_InquiryId")
+            .HasFilter("[InquiryId] IS NOT NULL");
         builder.HasIndex(n => new { n.DeliveryStatus, n.AttemptCount })
             .IncludeProperties(n => new { n.LastAttemptAt, n.CreatedAt })
             .HasFilter("[DeliveryStatus] IN ('Failed', 'Pending')")

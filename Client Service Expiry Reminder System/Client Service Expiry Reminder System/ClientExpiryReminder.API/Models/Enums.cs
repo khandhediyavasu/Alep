@@ -43,7 +43,9 @@ public enum NotificationType
     /// <summary>Sent by hand from a client's page ("Send reminder email"), outside the schedule.</summary>
     Manual,
     /// <summary>The weekly inquiry summary to admins (or "Send inquiry summary now").</summary>
-    InquirySummary
+    InquirySummary,
+    /// <summary>The thank-you letter with the documents list, emailed to the person who made an inquiry.</summary>
+    InquiryThankYou
 }
 
 public enum NotificationChannel
