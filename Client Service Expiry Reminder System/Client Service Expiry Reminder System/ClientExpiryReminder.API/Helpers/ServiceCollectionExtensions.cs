@@ -86,6 +86,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IReminderSettingsService, ReminderSettingsService>();
         services.AddScoped<IInquirySummaryService, InquirySummaryService>();
+        services.AddScoped<IInquiryEmailService, InquiryEmailService>();
         services.AddSingleton<ReminderRunCoordinator>();
         services.AddHostedService<ReminderBackgroundService>();
 

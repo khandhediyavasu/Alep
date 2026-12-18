@@ -34,6 +34,13 @@ public class SmtpOptions
     public int TimeoutSeconds { get; set; } = 30;
 
     /// <summary>
+    /// Check whether the SMTP server's TLS certificate has been revoked (default <c>true</c>).
+    /// Set to <c>false</c> only on a network that cannot reach the certificate authority's
+    /// revocation servers, where sending otherwise fails with "the revocation server was offline".
+    /// </summary>
+    public bool CheckCertificateRevocation { get; set; } = true;
+
+    /// <summary>
     /// Development / testing: when set, e-mails are written as <c>.eml</c> files to this folder
     /// instead of being sent. Open them with Outlook or any mail client to check the content.
     /// </summary>

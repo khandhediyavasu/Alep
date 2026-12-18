@@ -406,6 +406,9 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<DateTime?>("ThankYouEmailSentAt")
+                        .HasColumnType("datetime2(0)");
+
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2(0)")
@@ -544,6 +547,9 @@ namespace ClientExpiryReminder.API.Data.Migrations
                     b.Property<DateOnly?>("ExpiryDate")
                         .HasColumnType("date");
 
+                    b.Property<int?>("InquiryId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastAttemptAt")
                         .HasColumnType("datetime2(0)");
 
@@ -599,6 +605,10 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .IsDescending()
                         .HasDatabaseName("IX_NotificationLogs_CreatedAt");
 
+                    b.HasIndex("InquiryId")
+                        .HasDatabaseName("IX_NotificationLogs_InquiryId")
+                        .HasFilter("[InquiryId] IS NOT NULL");
+
                     b.HasIndex("DeliveryStatus", "AttemptCount")
                         .HasDatabaseName("IX_NotificationLogs_Retry")
                         .HasFilter("[DeliveryStatus] IN ('Failed', 'Pending')");
@@ -618,7 +628,7 @@ namespace ClientExpiryReminder.API.Data.Migrations
 
                             t.HasCheckConstraint("CK_NotificationLogs_NotificationChannel", "[NotificationChannel] IN ('Push', 'Email', 'ClientEmail', 'ClientPush')");
 
-                            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary')");
+                            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary', 'InquiryThankYou')");
 
                             t.HasCheckConstraint("CK_NotificationLogs_ReminderDays", "[ReminderDays] BETWEEN 0 AND 365");
 
@@ -793,6 +803,12 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_NotificationLogs_Clients");
+
+                    b.HasOne("ClientExpiryReminder.API.Models.Inquiry", null)
+                        .WithMany()
+                        .HasForeignKey("InquiryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_NotificationLogs_Inquiries");
 
                     b.Navigation("Client");
                 });

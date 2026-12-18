@@ -84,6 +84,7 @@ export class InquiryDetail {
   protected readonly deleting = signal(false);
   protected readonly savingRemark = signal(false);
   protected readonly deletingRemarkId = signal<number | null>(null);
+  protected readonly sendingEmail = signal(false);
 
   protected readonly remarkForm = new FormGroup({
     remark: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(1000)] }),
@@ -198,6 +199,32 @@ export class InquiryDetail {
       .subscribe((updated) => {
         this.deletingRemarkId.set(null);
         if (updated) this.inquiry.set(updated);
+      });
+  }
+
+  /** Emails the thank-you letter with the documents list; asks first when it has already been sent. */
+  protected sendThankYouEmail(): void {
+    const inquiry = this.inquiry();
+    if (!inquiry?.emailAddress) return;
+    const confirmed = inquiry.thankYouEmailSentAt
+      ? this.confirmDialog.confirm({
+          title: 'Send the thank-you email again?',
+          message: `It was already sent to ${inquiry.emailAddress}.`,
+          confirmText: 'Send again',
+        })
+      : of(true);
+    confirmed
+      .pipe(
+        filter(Boolean),
+        tap(() => this.sendingEmail.set(true)),
+        switchMap(() => this.inquiryApi.sendThankYouEmail(inquiry.id).pipe(catchError(() => of(null)))),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((response) => {
+        this.sendingEmail.set(false);
+        if (!response) return; // error toast already shown
+        if (response.data) this.inquiry.set(response.data);
+        this.toast.success(response.message ?? 'Thank-you email sent.');
       });
   }
 
