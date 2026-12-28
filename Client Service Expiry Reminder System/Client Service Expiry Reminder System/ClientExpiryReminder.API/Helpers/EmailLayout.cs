@@ -15,8 +15,11 @@ public static class EmailLayout
     private const string Green = "#2e8b3c";
     private const string DarkGreen = "#2f5d34";
 
-    public static string WrapText(string textBody, CompanyOptions company)
+    public static string WrapText(string textBody, CompanyOptions company, bool includeFooter = true)
     {
+        if (!includeFooter)
+            return textBody.TrimEnd();
+
         var sb = new StringBuilder(textBody.TrimEnd());
         sb.Append("\n\n--\n").Append(company.Name);
         foreach (var line in company.AddressLines.Where(l => !string.IsNullOrWhiteSpace(l)))
@@ -28,7 +31,9 @@ public static class EmailLayout
 
     /// <param name="htmlBody">The message's HTML, or null to use the plain text (line breaks kept).</param>
     /// <param name="hasLogo">True when the logo is embedded with <see cref="LogoContentId"/>.</param>
-    public static string WrapHtml(string? htmlBody, string textBody, CompanyOptions company, bool hasLogo)
+    /// <param name="includeFooter">False when the message already ends with its own address block.</param>
+    public static string WrapHtml(
+        string? htmlBody, string textBody, CompanyOptions company, bool hasLogo, bool includeFooter = true)
     {
         var content = htmlBody
                       ?? $"<p>{Encode(textBody).Replace("\r\n", "\n").Replace("\n\n", "</p><p>").Replace("\n", "<br>")}</p>";
@@ -41,6 +46,17 @@ public static class EmailLayout
         var gstin = string.IsNullOrWhiteSpace(company.Gstin)
             ? ""
             : $"""<br><span style="color:#374151;font-weight:600">GSTIN: {Encode(company.Gstin.Trim())}</span>""";
+
+        var footer = !includeFooter
+            ? ""
+            : $"""
+                  <tr>
+                    <td style="padding:16px 24px;background:#f7faf6;border-top:1px solid #e3e8e1;font-size:12px;line-height:1.6;color:#6b7280">
+                      <b style="color:{DarkGreen};font-size:13px">{name}</b><br>
+                      {address}{gstin}
+                    </td>
+                  </tr>
+            """;
 
         // Table layout and inline styles: what email apps (Gmail, Outlook) display reliably.
         return $"""
@@ -65,12 +81,7 @@ public static class EmailLayout
                       {content}
                     </td>
                   </tr>
-                  <tr>
-                    <td style="padding:16px 24px;background:#f7faf6;border-top:1px solid #e3e8e1;font-size:12px;line-height:1.6;color:#6b7280">
-                      <b style="color:{DarkGreen};font-size:13px">{name}</b><br>
-                      {address}{gstin}
-                    </td>
-                  </tr>
+                {footer}
                 </table>
               </td></tr>
             </table>

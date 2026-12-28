@@ -277,6 +277,7 @@ public class NotificationService(
         ClientName = clientName,
         ClientDeleted = clientDeleted,
         InquiryId = n.InquiryId,
+        GreetingId = n.GreetingId,
         ServiceType = n.ServiceType,
         ExpiryDate = n.ExpiryDate,
         ReminderDays = n.ReminderDays,

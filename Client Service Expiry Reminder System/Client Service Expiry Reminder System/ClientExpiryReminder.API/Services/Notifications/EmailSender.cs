@@ -7,7 +7,9 @@ using MimeKit;
 
 namespace ClientExpiryReminder.API.Services.Notifications;
 
-public sealed record EmailMessage(IReadOnlyList<string> To, string Subject, string TextBody, string? HtmlBody = null);
+/// <param name="IncludeFooter">False when the message already ends with the company's address.</param>
+public sealed record EmailMessage(
+    IReadOnlyList<string> To, string Subject, string TextBody, string? HtmlBody = null, bool IncludeFooter = true);
 
 public interface IEmailSender
 {
@@ -76,8 +78,8 @@ public sealed class SmtpEmailSender(
         foreach (var to in message.To)
             mime.To.Add(MailboxAddress.Parse(to));
 
-        // Every email carries the company's header (logo, name) and footer (address, GSTIN).
-        var builder = new BodyBuilder { TextBody = EmailLayout.WrapText(message.TextBody, _company) };
+        // Every email carries the company's header (logo, name) and, unless it has its own, the footer (address, GSTIN).
+        var builder = new BodyBuilder { TextBody = EmailLayout.WrapText(message.TextBody, _company, message.IncludeFooter) };
         var logoPath = string.IsNullOrWhiteSpace(_company.LogoPath)
             ? null
             : Path.Combine(environment.ContentRootPath, _company.LogoPath);
@@ -87,7 +89,7 @@ public sealed class SmtpEmailSender(
             var logo = builder.LinkedResources.Add(logoPath!);
             logo.ContentId = EmailLayout.LogoContentId;
         }
-        builder.HtmlBody = EmailLayout.WrapHtml(message.HtmlBody, message.TextBody, _company, hasLogo);
+        builder.HtmlBody = EmailLayout.WrapHtml(message.HtmlBody, message.TextBody, _company, hasLogo, message.IncludeFooter);
 
         mime.Body = builder.ToMessageBody();
         return mime;

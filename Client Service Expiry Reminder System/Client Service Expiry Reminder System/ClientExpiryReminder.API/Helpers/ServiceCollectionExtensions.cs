@@ -70,6 +70,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IClientServiceRepository, ClientServiceRepository>();
         services.AddScoped<INotificationLogRepository, NotificationLogRepository>();
         services.AddScoped<IInquiryRepository, InquiryRepository>();
+        services.AddScoped<IGreetingRepository, GreetingRepository>();
 
         // Services
         services.AddScoped<ISettingsService, SettingsService>();
@@ -89,6 +90,12 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IInquiryEmailService, InquiryEmailService>();
         services.AddSingleton<ReminderRunCoordinator>();
         services.AddHostedService<ReminderBackgroundService>();
+
+        // Greetings (festival and New Year emails)
+        services.AddScoped<IGreetingService, GreetingService>();
+        services.AddScoped<IGreetingDeliveryService, GreetingDeliveryService>();
+        services.AddSingleton<GreetingQueueSignal>();
+        services.AddHostedService<GreetingBackgroundService>();
 
         // Push devices (Phase 6)
         services.AddScoped<IDeviceService, DeviceService>();

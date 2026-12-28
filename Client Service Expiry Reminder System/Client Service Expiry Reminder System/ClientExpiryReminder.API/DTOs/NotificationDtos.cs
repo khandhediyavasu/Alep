@@ -18,6 +18,9 @@ public class NotificationLogDto
 
     /// <summary>Set on thank-you emails: the inquiry they were sent for.</summary>
     public int? InquiryId { get; init; }
+
+    /// <summary>Greeting emails: the greeting they were made from.</summary>
+    public int? GreetingId { get; init; }
     public ServiceType? ServiceType { get; init; }
     public DateOnly? ExpiryDate { get; init; }
 

@@ -1,0 +1,54 @@
+<app-page-header heading="Greetings" subtitle="New Year and festival emails to your active clients and open inquiries.">
+  <a mat-flat-button routerLink="/greetings/new">
+    <mat-icon>add</mat-icon>
+    New greeting
+  </a>
+</app-page-header>
+
+@if (loading()) {
+  <section class="panel empty-panel"><mat-spinner diameter="36" /></section>
+} @else if (error()) {
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon error">cloud_off</mat-icon>
+    <p>{{ error() }}</p>
+    <button mat-stroked-button type="button" (click)="load()">Try again</button>
+  </section>
+} @else {
+  <div class="greeting-cards">
+    @for (g of greetings(); track g.id) {
+      <a class="panel greeting-card" [routerLink]="['/greetings', g.id]">
+        <span class="greeting-swatch" [class]="'theme-' + g.theme" aria-hidden="true"></span>
+        <span class="greeting-card-body">
+          <span class="greeting-card-name">{{ g.name }}</span>
+          <span class="muted small">
+            @if (g.nextDate) {
+              {{ g.nextDate | dmyDate }}{{ g.repeatsYearly ? ', every year' : '' }}
+            } @else if (g.greetingDate) {
+              {{ g.greetingDate | dmyDate }} (passed)
+            } @else {
+              No date
+            }
+          </span>
+          <span class="small">
+            @if (g.autoSend && g.nextDate) {
+              <mat-icon inline class="ok-text">schedule_send</mat-icon>
+              Goes out by itself at {{ g.runTime }}
+            } @else {
+              <mat-icon inline>touch_app</mat-icon>
+              Sent by hand
+            }
+          </span>
+          <span class="muted small">
+            {{ g.lastSentAt ? 'Last sent ' + (g.lastSentAt | timestamp) : 'Not sent yet' }}
+          </span>
+        </span>
+      </a>
+    } @empty {
+      <section class="panel empty-panel">
+        <mat-icon class="state-icon">celebration</mat-icon>
+        <p>No greetings yet.</p>
+        <a mat-stroked-button routerLink="/greetings/new">Write the first one</a>
+      </section>
+    }
+  </div>
+}

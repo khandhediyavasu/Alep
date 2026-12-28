@@ -1037,3 +1037,144 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218061706_AddInquiryThankYouEmail'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] DROP CONSTRAINT [CK_NotificationLogs_NotificationType];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218061706_AddInquiryThankYouEmail'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] ADD [InquiryId] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218061706_AddInquiryThankYouEmail'
+)
+BEGIN
+    ALTER TABLE [Inquiries] ADD [ThankYouEmailSentAt] datetime2(0) NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218061706_AddInquiryThankYouEmail'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_NotificationLogs_InquiryId] ON [NotificationLogs] ([InquiryId]) WHERE [InquiryId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218061706_AddInquiryThankYouEmail'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [NotificationLogs] ADD CONSTRAINT [CK_NotificationLogs_NotificationType] CHECK ([NotificationType] IN (''Reminder'', ''Test'', ''Manual'', ''InquirySummary'', ''InquiryThankYou''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218061706_AddInquiryThankYouEmail'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] ADD CONSTRAINT [FK_NotificationLogs_Inquiries] FOREIGN KEY ([InquiryId]) REFERENCES [Inquiries] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261218061706_AddInquiryThankYouEmail'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261218061706_AddInquiryThankYouEmail', N'10.0.16');
+END;
+
+COMMIT;
+GO
+
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261228053240_AddGreetings'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] DROP CONSTRAINT [CK_NotificationLogs_NotificationType];
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261228053240_AddGreetings'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] ADD [GreetingId] int NULL;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261228053240_AddGreetings'
+)
+BEGIN
+    CREATE TABLE [Greetings] (
+        [Id] int NOT NULL IDENTITY,
+        [Name] nvarchar(100) NOT NULL,
+        [Subject] nvarchar(200) NOT NULL,
+        [Heading] nvarchar(150) NOT NULL,
+        [Message] nvarchar(4000) NOT NULL,
+        [Theme] varchar(20) NOT NULL,
+        [GreetingDate] date NULL,
+        [RepeatsYearly] bit NOT NULL,
+        [AutoSend] bit NOT NULL,
+        [LastAutoSentOn] date NULL,
+        [CreatedAt] datetime2(0) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        [UpdatedAt] datetime2(0) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        [IsActive] bit NOT NULL DEFAULT CAST(1 AS bit),
+        CONSTRAINT [PK_Greetings] PRIMARY KEY ([Id]),
+        CONSTRAINT [CK_Greetings_AutoSend] CHECK ([AutoSend] = 0 OR [GreetingDate] IS NOT NULL),
+        CONSTRAINT [CK_Greetings_GreetingDate_Range] CHECK ([GreetingDate] BETWEEN '2000-01-01' AND '2099-12-31'),
+        CONSTRAINT [CK_Greetings_Name] CHECK (LEN(TRIM([Name])) > 0),
+        CONSTRAINT [CK_Greetings_Theme] CHECK ([Theme] IN ('NewYear', 'Festival', 'Nature', 'Simple'))
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261228053240_AddGreetings'
+)
+BEGIN
+    EXEC(N'CREATE INDEX [IX_NotificationLogs_GreetingId_CreatedAt] ON [NotificationLogs] ([GreetingId], [CreatedAt]) WHERE [GreetingId] IS NOT NULL');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261228053240_AddGreetings'
+)
+BEGIN
+    EXEC(N'ALTER TABLE [NotificationLogs] ADD CONSTRAINT [CK_NotificationLogs_NotificationType] CHECK ([NotificationType] IN (''Reminder'', ''Test'', ''Manual'', ''InquirySummary'', ''InquiryThankYou'', ''Greeting''))');
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261228053240_AddGreetings'
+)
+BEGIN
+    ALTER TABLE [NotificationLogs] ADD CONSTRAINT [FK_NotificationLogs_Greetings] FOREIGN KEY ([GreetingId]) REFERENCES [Greetings] ([Id]) ON DELETE NO ACTION;
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261228053240_AddGreetings'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261228053240_AddGreetings', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

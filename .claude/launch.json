@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "api",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "Client Service Expiry Reminder System/Client Service Expiry Reminder System/ClientExpiryReminder.API", "--launch-profile", "http"],
+      "port": 5080
+    },
+    {
+      "name": "ui",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Client Service Expiry Reminder System/Client Service Expiry Reminder System/ClientExpiryReminder.UI", "start"],
+      "port": 4200
+    }
+  ]
+}
