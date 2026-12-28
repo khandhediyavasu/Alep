@@ -119,7 +119,7 @@
             <span class="muted">Test</span>
           } @else if (row.notificationType === 'InquirySummary') {
             <a class="cell-link" routerLink="/inquiries">Inquiries</a>
-          } @else if (row.notificationType === 'InquiryThankYou') {
+          } @else if (row.inquiryId) {
             <a class="cell-link" [routerLink]="['/inquiries', row.inquiryId]">Inquiry INQ-{{ row.inquiryId.toString().padStart(4, '0') }}</a>
           } @else if (row.clientDeleted) {
             <span>{{ row.clientName }}</span>
@@ -155,6 +155,9 @@
           } @else if (row.notificationType === 'InquiryThankYou') {
             <div>Thank-you letter</div>
             <div class="muted small">To the inquirer</div>
+          } @else if (row.notificationType === 'Greeting') {
+            <div>Greeting</div>
+            <div class="muted small">{{ row.title }}</div>
           } @else if (row.notificationType === 'Test') {
             <span class="muted">Test</span>
           } @else {

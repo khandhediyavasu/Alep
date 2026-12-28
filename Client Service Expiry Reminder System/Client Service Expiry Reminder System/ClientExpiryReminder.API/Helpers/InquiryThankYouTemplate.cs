@@ -6,7 +6,8 @@ namespace ClientExpiryReminder.API.Helpers;
 
 /// <summary>
 /// The thank-you letter emailed to a new inquirer: GPCB permission consultancy and the documents needed
-/// for a new application. The company header and footer are added by <see cref="EmailLayout"/>.
+/// for a new application. The company header is added by <see cref="EmailLayout"/>; the letter ends with
+/// its own signature and address, so it is sent without the layout's footer.
 /// </summary>
 public static class InquiryThankYouTemplate
 {
@@ -34,7 +35,7 @@ public static class InquiryThankYouTemplate
     private const string Note = "*Rent Agreement must be for a minimum period of 7 years.";
 
     private const string SignatureName = "Zalak Savaliya";
-    private static readonly string[] SignaturePhones = ["+91 95121 12179", "+91 95121 12104", "+91 95121 12176"];
+    private static readonly string[] SignaturePhones = ["+91 95121 12179", "+91 95121 12104"];
     private const string Firm = "ALEP MANAGEMENT LLP";
     private const string Website = "www.alepmanagement.com";
     private const string WebsiteUrl = "https://www.alepmanagement.com";

@@ -59,6 +59,18 @@ public class EmailLayoutTests
     }
 
     [Fact]
+    public void Footer_is_left_out_when_the_message_has_its_own()
+    {
+        var html = EmailLayout.WrapHtml("<p>Dear ABC</p>", "Dear ABC", Company, hasLogo: true, includeFooter: false);
+        var text = EmailLayout.WrapText("Dear ABC\n", Company, includeFooter: false);
+
+        Assert.Contains("ALEP ENVIRONMENTAL SERVICES", html);           // the header stays
+        Assert.DoesNotContain("Fortune Business Hub", html);
+        Assert.DoesNotContain("GSTIN", html);
+        Assert.Equal("Dear ABC", text);
+    }
+
+    [Fact]
     public void Plain_text_only_emails_are_html_encoded_and_have_no_logo_when_it_is_missing()
     {
         var html = EmailLayout.WrapHtml(null, "Line <1>\nLine 2", Company, hasLogo: false);

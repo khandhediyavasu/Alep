@@ -78,6 +78,10 @@ The API sends reminders by itself every day at 09:00 India time (catching up if 
 
 In development, emails are **saved as `.eml` files** in `ClientExpiryReminder.API\mail-pickup\`, not delivered. To send real emails, set the `Smtp` values (password via `dotnet user-secrets set "Smtp:Password" "..."`). Details are in [Documentation/06-Phase5-Reminders.md](Documentation/06-Phase5-Reminders.md).
 
+## Greetings (New Year and festivals)
+
+The **Greetings** page holds festival emails for active clients and open inquiries (not Lost or Converted): write the text (`{client}` and `{year}` are filled in), pick a design, check the preview, then send it by hand or turn on **Send automatically on this date**. Automatic greetings go out at the daily reminder time, skip anyone who got the same greeting in the last 60 days, and are never sent late. They do not depend on the reminder email switches in Settings. A New Year greeting is created on first start, with automatic sending off. Every email is listed on **Notification History**.
+
 ## Push notifications (Phase 6)
 
 Reminders also arrive as push notifications through **Firebase Cloud Messaging**, on every computer or phone turned on in **Settings → Push notifications on your devices**. The app can be installed (PWA); iPhones need it on the Home Screen for notifications.

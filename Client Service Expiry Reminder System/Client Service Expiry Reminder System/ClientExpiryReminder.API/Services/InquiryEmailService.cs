@@ -65,7 +65,8 @@ public class InquiryEmailService(
 
         try
         {
-            await emailSender.SendAsync(new EmailMessage([email], content.Title, content.Message, content.HtmlBody), cancellationToken);
+            await emailSender.SendAsync(new EmailMessage([email], content.Title, content.Message, content.HtmlBody, IncludeFooter: false),
+                cancellationToken);
             log.DeliveryStatus = DeliveryStatus.Sent;
             log.SentAt = clock.UtcNow;
             inquiry.ThankYouEmailSentAt = clock.UtcNow;

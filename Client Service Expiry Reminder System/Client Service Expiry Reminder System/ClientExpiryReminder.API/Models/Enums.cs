@@ -45,7 +45,9 @@ public enum NotificationType
     /// <summary>The weekly inquiry summary to admins (or "Send inquiry summary now").</summary>
     InquirySummary,
     /// <summary>The thank-you letter with the documents list, emailed to the person who made an inquiry.</summary>
-    InquiryThankYou
+    InquiryThankYou,
+    /// <summary>A festival or New Year email to a client.</summary>
+    Greeting
 }
 
 public enum NotificationChannel

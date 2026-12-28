@@ -60,6 +60,23 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/clients/client-form/client-form').then((m) => m.ClientForm),
       },
       {
+        path: 'greetings',
+        title: 'Greetings',
+        loadComponent: () => import('./pages/greetings/greeting-list/greeting-list').then((m) => m.GreetingList),
+      },
+      {
+        path: 'greetings/new',
+        title: 'New greeting',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/greetings/greeting-editor/greeting-editor').then((m) => m.GreetingEditor),
+      },
+      {
+        path: 'greetings/:id',
+        title: 'Greeting',
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./pages/greetings/greeting-editor/greeting-editor').then((m) => m.GreetingEditor),
+      },
+      {
         path: 'dashboard',
         title: 'Dashboard',
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),

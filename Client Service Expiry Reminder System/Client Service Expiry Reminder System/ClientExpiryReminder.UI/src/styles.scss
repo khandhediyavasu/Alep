@@ -1534,3 +1534,148 @@ td .account-chip {
     white-space: pre-line;
   }
 }
+
+// ---- Greetings (festival and New Year emails) ----------------------------------------------
+.greeting-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.greeting-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 120ms;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: var(--app-shadow-hover);
+  }
+}
+
+.greeting-swatch {
+  height: 56px;
+}
+
+.greeting-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.greeting-card-name {
+  font-weight: 700;
+}
+
+.greeting-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+
+// The same colours as the email banners (GreetingTemplate.cs).
+.theme-NewYear {
+  background: linear-gradient(135deg, #0b132b 0%, #1c2f5c 60%, #3a2f6b 100%);
+}
+
+.theme-Festival {
+  background: linear-gradient(135deg, #7a1420 0%, #b5391c 60%, #d9731a 100%);
+}
+
+.theme-Nature {
+  background: linear-gradient(135deg, #1f5a2b 0%, #2e8b3c 70%, #5aa84a 100%);
+}
+
+.theme-Simple {
+  background: #dcebd9;
+}
+
+.greeting-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.greeting-preview {
+  padding: 20px;
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 720px;
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    background: #f3f5f2;
+  }
+}
+
+.greeting-preview-subject {
+  margin: 0 0 10px;
+}
+
+.greeting-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.greeting-send {
+  grid-column: 1 / -1;
+}
+
+.greeting-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    width: 300px;
+    max-width: 100%;
+  }
+}
+
+.greeting-recipients {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.greeting-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 0.8rem;
+  }
+
+  th,
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  th:first-child,
+  td:first-child {
+    width: 48px;
+  }
+}
+
+.greeting-send-actions {
+  align-items: center;
+}
+
+@media (max-width: 1099.98px) {
+  .greeting-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
