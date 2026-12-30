@@ -1,5 +1,7 @@
 using ClientExpiryReminder.API.DTOs;
+using ClientExpiryReminder.API.Helpers;
 using ClientExpiryReminder.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClientExpiryReminder.API.Controllers;
@@ -12,7 +14,8 @@ public class SystemController(ISystemStatusService systemStatusService) : ApiCon
     /// Shows application version, environment, database connectivity, applied/pending
     /// migrations, the configured time zone and today's business date.
     /// </summary>
-    /// <remarks>Becomes admin-only when authentication is added (Phase 8).</remarks>
+    /// <remarks>Super admins only.</remarks>
+    [Authorize(Policy = AuthPolicies.SuperAdminOnly)]
     [HttpGet("status")]
     [ProducesResponseType<ApiResponse<SystemStatusDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<SystemStatusDto>>> GetStatus(CancellationToken cancellationToken)

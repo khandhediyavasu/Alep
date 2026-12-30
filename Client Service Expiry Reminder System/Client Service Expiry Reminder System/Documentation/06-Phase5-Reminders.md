@@ -168,5 +168,5 @@ New package: **MailKit 5.1.0** (Microsoft's recommended replacement for `System.
 - **Emails in development are files, not real emails.** See §3 to deliver real ones.
 - One email per reminder: a busy day can mean several emails. A single daily digest email can be added if preferred.
 - No reminders after expiry (as agreed in Phase 1). Expired services stay red on the dashboard.
-- The endpoints are still open; login and roles come in Phase 8.
+- The endpoints need a signed-in user (added in Phase 8).
 - Push device registration and the test push arrive in Phase 6.

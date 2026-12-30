@@ -21,6 +21,7 @@ try
         .AddAppOptions(builder.Configuration)
         .AddDatabase(builder.Configuration)
         .AddApplicationServices()
+        .AddApiAuthentication()
         .AddApiControllers()
         .AddUiCors(builder.Configuration);
 
@@ -56,10 +57,11 @@ try
     }
 
     app.UseCors(CorsOptions.PolicyName);
+    app.UseAuthentication();
     app.UseAuthorization();
 
     app.MapControllers();
-    app.MapHealthChecks("/health");
+    app.MapHealthChecks("/health").AllowAnonymous();
 
     Log.Information("Starting {Application} ({Environment})", "ClientExpiryReminder.API", app.Environment.EnvironmentName);
     await app.RunAsync();

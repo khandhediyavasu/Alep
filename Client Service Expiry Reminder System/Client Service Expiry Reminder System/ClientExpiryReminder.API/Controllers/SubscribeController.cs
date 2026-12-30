@@ -1,5 +1,6 @@
 using ClientExpiryReminder.API.DTOs;
 using ClientExpiryReminder.API.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClientExpiryReminder.API.Controllers;
@@ -7,8 +8,9 @@ namespace ClientExpiryReminder.API.Controllers;
 /// <summary>
 /// The client's personal sign-up page (<c>/subscribe/{link}</c>), where a client turns on push reminders on their
 /// own phone or computer. The unguessable link is the only key: it shows that client's own services and nothing else.
-/// These endpoints stay public when sign-in is added (Phase 8).
+/// These endpoints are public: clients don't sign in.
 /// </summary>
+[AllowAnonymous]
 [Route("api/subscribe/{link}")]
 public class SubscribeController(IDeviceService deviceService) : ApiControllerBase
 {

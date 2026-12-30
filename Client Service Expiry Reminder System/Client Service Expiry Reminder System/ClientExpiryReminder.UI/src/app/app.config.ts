@@ -16,7 +16,7 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { enIN } from 'date-fns/locale';
 import { routes } from './app.routes';
 import { AppTitleStrategy } from './core/app-title.strategy';
-import { errorInterceptor, loadingInterceptor } from './core/http/interceptors';
+import { authInterceptor, errorInterceptor, loadingInterceptor } from './core/http/interceptors';
 import { DMY_DATE_FORMATS } from './shared/date-formats';
 
 export const appConfig: ApplicationConfig = {
@@ -27,7 +27,7 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'top' }),
     ),
-    provideHttpClient(withFetch(), withInterceptors([loadingInterceptor, errorInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([loadingInterceptor, errorInterceptor, authInterceptor])),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
 
     // Dates: DD-MM-YYYY everywhere, Indian locale (week starts Sunday, English month names).

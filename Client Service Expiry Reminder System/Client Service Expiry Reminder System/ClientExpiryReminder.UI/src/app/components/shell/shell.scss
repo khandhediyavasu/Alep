@@ -5,12 +5,12 @@
   height: 100dvh;
 }
 
-// ---- Dark indigo sidebar ------------------------------------------------------------------
+// ---- White sidebar ------------------------------------------------------------------
 .shell-nav {
   width: 260px;
-  border-right: none;
-  background: linear-gradient(180deg, #1e1b4b 0%, #23205a 55%, #2e1065 100%);
-  color: #c7c9ee;
+  border-right: 1px solid var(--app-border);
+  background: #fff;
+  color: var(--ink);
 
   @include mat.sidenav-overrides(
     (
@@ -20,16 +20,16 @@
   );
   @include mat.list-overrides(
     (
-      list-item-label-text-color: #c7c9ee,
-      list-item-leading-icon-color: #a5a8e6,
-      list-item-hover-label-text-color: #ffffff,
-      list-item-hover-leading-icon-color: #ffffff,
-      list-item-hover-state-layer-color: #ffffff,
-      list-item-hover-state-layer-opacity: 0.06,
-      list-item-focus-label-text-color: #ffffff,
-      list-item-focus-state-layer-color: #ffffff,
+      list-item-label-text-color: #3c4a3f,
+      list-item-leading-icon-color: #1a7a3d,
+      list-item-hover-label-text-color: #12452a,
+      list-item-hover-leading-icon-color: #1a7a3d,
+      list-item-hover-state-layer-color: #1a7a3d,
+      list-item-hover-state-layer-opacity: 0.08,
+      list-item-focus-label-text-color: #12452a,
+      list-item-focus-state-layer-color: #1a7a3d,
       list-item-label-text-weight: 500,
-      active-indicator-color: rgba(129, 140, 248, 0.22),
+      active-indicator-color: #1a7a3d,
       active-indicator-shape: 12px,
       list-item-one-line-container-height: 46px,
     )
@@ -55,7 +55,7 @@
   gap: 12px;
   height: 72px;
   padding: 0 20px;
-  color: #fff;
+  color: var(--brand-900);
 }
 
 .brand-logo {
@@ -65,8 +65,7 @@
   width: 44px;
   height: 44px;
   border-radius: 12px;
-  background: #fff;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  background: var(--brand-50);
 
   img {
     display: block;
@@ -88,17 +87,15 @@
 }
 
 .brand-tag {
-  font-size: 0.72rem;
-  color: #a5a8e6;
+  font-size: 0.75rem;
+  color: var(--app-muted);
 }
 
 .nav-label {
   margin: 14px 24px 6px;
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #7d80c4;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--app-muted);
 }
 
 mat-nav-list {
@@ -113,15 +110,15 @@ mat-nav-list {
   margin: auto 16px 16px;
   padding: 14px;
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--brand-50);
+  border: 1px solid var(--brand-100);
   font-size: 0.78rem;
-  color: #b9bbe8;
+  color: #47604d;
 
   b {
     display: block;
     margin-bottom: 2px;
-    color: #fff;
+    color: var(--brand-800);
     font-size: 0.82rem;
   }
 }
@@ -174,9 +171,15 @@ mat-nav-list {
   border-radius: 999px;
   border: 1px solid var(--app-border);
   background: #fff;
+  font: inherit;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #33354d;
+  color: #334036;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--brand-50);
+  }
 }
 
 .avatar {
@@ -185,7 +188,7 @@ mat-nav-list {
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--brand-gradient);
+  background: var(--brand-600);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 700;
@@ -221,7 +224,7 @@ mat-nav-list {
   span + span::before {
     content: '·';
     margin-right: 14px;
-    color: #c3c5d6;
+    color: #b9c4b5;
   }
 }
 

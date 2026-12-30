@@ -176,7 +176,7 @@ Constraints and indexes:
 | Column | Type | Null | Default | Notes |
 |---|---|---|---|---|
 | Id | int IDENTITY | No | | PK |
-| UserId | int | **Yes** (Phase 6) | | FK → Users.Id, `ON DELETE CASCADE`. NULL until sign-in exists (Phase 8); migration `MakeDeviceOwnerOptional` |
+| UserId | int | **Yes** (Phase 6) | | FK → Users.Id, `ON DELETE CASCADE`. The user who turned the device on (Phase 8); NULL for clients' devices; migration `MakeDeviceOwnerOptional` |
 | DeviceToken | nvarchar(512) | No | | The device's FCM address: its **Firebase Installation ID (FID)** (registration tokens are deprecated). **Unique** (`UX_DeviceTokens_DeviceToken`) |
 | Platform | varchar(20) | No | | `Android` \| `iOS` \| `Desktop` \| `Unknown` |
 | DeviceName | nvarchar(200) | Yes | | e.g. "Chrome on Windows" |
@@ -216,7 +216,7 @@ Seeded settings (**no secrets are ever stored here**):
 | Column | Type | Null | Notes |
 |---|---|---|---|
 | Id | int IDENTITY | No | PK |
-| Name | nvarchar(50) | No | **Unique**. Seeded: `Admin` |
+| Name | nvarchar(50) | No | **Unique**. Seeded: `SuperAdmin`, `User` |
 | Description | nvarchar(200) | Yes | |
 | CreatedAt | datetime2(0) | No | |
 
@@ -233,7 +233,7 @@ Seeded settings (**no secrets are ever stored here**):
 | LastLoginAt | datetime2(0) | Yes | |
 | CreatedAt / UpdatedAt | datetime2(0) | No | |
 
-The first admin is created by the API at start-up from environment variables, not by SQL, so no password hash is ever committed.
+The first super admin is created by the API at start-up from environment variables, not by SQL, so no password hash is ever committed.
 
 ---
 

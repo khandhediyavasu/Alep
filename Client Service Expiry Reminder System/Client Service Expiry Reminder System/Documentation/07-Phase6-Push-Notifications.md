@@ -150,7 +150,7 @@ New packages: **FirebaseAdmin 3.7.1** (API), **firebase 13.5** and **@angular/se
 
 ## 7. Known points
 
-- Until Phase 8, anyone who can open the app can turn devices on or off; every device gets every reminder.
+- Any signed-in user can turn devices on or off; every device gets every reminder.
 - npm shows "allow-scripts" warnings for two Firebase packages' install scripts. They're not needed (the builds and tests pass without them).
 - Safari on macOS and iOS also uses FCM Web Push; iOS needs the Home Screen app.
 - One notification per reminder; a daily summary notification can be added if preferred.

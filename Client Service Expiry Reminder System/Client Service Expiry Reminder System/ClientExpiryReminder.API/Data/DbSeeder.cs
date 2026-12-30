@@ -1,20 +1,30 @@
 using ClientExpiryReminder.API.Helpers;
 using ClientExpiryReminder.API.Models;
+using ClientExpiryReminder.API.DTOs;
+using ClientExpiryReminder.API.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace ClientExpiryReminder.API.Data;
 
 /// <summary>
-/// Inserts reference data that the application needs (roles, settings) and, optionally,
-/// sample clients for testing. Safe to run on every start-up: it only inserts what is missing
+/// Inserts reference data that the application needs (roles, settings, the first super admin) and,
+/// optionally, sample clients for testing. Safe to run on every start-up: it only inserts what is missing
 /// and never overwrites values an admin has changed.
 /// </summary>
-public class DbSeeder(AppDbContext db, IClock clock, IOptions<DatabaseOptions> options, ILogger<DbSeeder> logger)
+public class DbSeeder(
+    AppDbContext db,
+    IClock clock,
+    IOptions<DatabaseOptions> options,
+    IOptions<SeedOptions> seedOptions,
+    IPasswordHasher<User> passwordHasher,
+    ILogger<DbSeeder> logger)
 {
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await SeedRolesAsync(cancellationToken);
+        await SeedSuperAdminAsync(cancellationToken);
         await SeedSettingsAsync(cancellationToken);
         await SeedGreetingsAsync(cancellationToken);
 
@@ -24,12 +34,64 @@ public class DbSeeder(AppDbContext db, IClock clock, IOptions<DatabaseOptions> o
 
     private async Task SeedRolesAsync(CancellationToken ct)
     {
-        if (await db.Roles.AnyAsync(r => r.Name == Role.Admin, ct))
+        (string Name, string Description)[] roles =
+        [
+            (Role.SuperAdmin, "Full access, including managing users."),
+            (Role.User, "Clients, inquiries, reports, notifications and settings. Cannot manage users.")
+        ];
+        var existing = await db.Roles.Select(r => r.Name).ToListAsync(ct);
+        var missing = roles.Where(r => !existing.Contains(r.Name)).ToList();
+        if (missing.Count == 0)
             return;
 
-        db.Roles.Add(new Role { Name = Role.Admin, Description = "Full access to all features and settings." });
+        db.Roles.AddRange(missing.Select(r => new Role { Name = r.Name, Description = r.Description }));
         await db.SaveChangesAsync(ct);
-        logger.LogInformation("Seeded role {Role}", Role.Admin);
+        logger.LogInformation("Seeded role(s): {Roles}", string.Join(", ", missing.Select(r => r.Name)));
+    }
+
+    /// <summary>
+    /// Creates the first super admin from <c>Seed:AdminEmail</c> / <c>Seed:AdminPassword</c>, only while there is
+    /// none. Later changes to those values do nothing, so the password can safely be changed in the app.
+    /// </summary>
+    private async Task SeedSuperAdminAsync(CancellationToken ct)
+    {
+        if (await db.Users.AnyAsync(u => u.Role!.Name == Role.SuperAdmin, ct))
+            return;
+
+        var seed = seedOptions.Value;
+        if (string.IsNullOrWhiteSpace(seed.AdminEmail) || string.IsNullOrWhiteSpace(seed.AdminPassword))
+        {
+            logger.LogWarning(
+                "There is no super admin, so nobody can sign in. Set Seed__AdminEmail and Seed__AdminPassword " +
+                "(or User Secrets in development) and restart the API.");
+            return;
+        }
+
+        var email = AuthService.NormalizeEmail(seed.AdminEmail);
+        if (!ValidationRules.IsEmail(email) || seed.AdminPassword.Length is < PasswordRules.MinLength or > PasswordRules.MaxLength)
+        {
+            logger.LogError(
+                "The first super admin was not created: Seed:AdminEmail must be an email address and Seed:AdminPassword {Min} to {Max} characters.",
+                PasswordRules.MinLength, PasswordRules.MaxLength);
+            return;
+        }
+
+        if (await db.Users.AnyAsync(u => u.Email == email, ct))
+        {
+            logger.LogError("The first super admin was not created: Seed:AdminEmail already belongs to another user.");
+            return;
+        }
+
+        var admin = new User
+        {
+            FullName = seed.AdminName,
+            Email = email,
+            Role = await db.Roles.FirstAsync(r => r.Name == Role.SuperAdmin, ct)
+        };
+        admin.PasswordHash = passwordHasher.HashPassword(admin, seed.AdminPassword);
+        db.Users.Add(admin);
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Created the first super admin (user {UserId})", admin.Id);
     }
 
     private async Task SeedSettingsAsync(CancellationToken ct)

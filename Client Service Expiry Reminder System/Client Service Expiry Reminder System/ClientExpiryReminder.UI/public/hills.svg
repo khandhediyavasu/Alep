@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" preserveAspectRatio="none">
+  <!-- Hills on the login page (and, as a mask, on the dashboard banner); they follow the curve of the company leaf logo. -->
+  <path fill="#a9dfa8" d="M0 250 C 130 120, 290 40, 450 96 C 640 162, 760 300, 960 262 C 1060 243, 1140 190, 1200 150 L 1200 420 L 0 420 Z"/>
+  <path fill="#5dbb66" d="M0 340 C 170 300, 300 190, 480 214 C 680 240, 800 372, 1010 330 C 1090 314, 1150 282, 1200 256 L 1200 420 L 0 420 Z"/>
+  <path fill="#2f9548" d="M0 396 C 200 402, 400 304, 600 330 C 800 356, 980 414, 1200 352 L 1200 420 L 0 420 Z"/>
+</svg>

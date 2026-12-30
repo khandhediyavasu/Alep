@@ -10,8 +10,8 @@ namespace ClientExpiryReminder.API.Services;
 
 /// <summary>
 /// Devices that receive push notifications (through Firebase Cloud Messaging), the browser's push
-/// configuration, and the test push. Until sign-in exists (Phase 8) devices have no owner and every
-/// active device receives every reminder.
+/// configuration, and the test push. A device belongs to the user who turned it on; every active device
+/// receives every reminder, until its user's account is turned off.
 /// </summary>
 public interface IDeviceService
 {
@@ -19,7 +19,8 @@ public interface IDeviceService
     Task<IReadOnlyList<DeviceDto>> GetDevicesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Adds the device, or refreshes it if the token is already known (a token is never stored twice).</summary>
-    Task<DeviceDto> RegisterAsync(RegisterDeviceRequest request, CancellationToken cancellationToken = default);
+    /// <remarks><c>userId</c>: the signed-in user who turned the device on.</remarks>
+    Task<DeviceDto> RegisterAsync(RegisterDeviceRequest request, int userId, CancellationToken cancellationToken = default);
 
     /// <summary>Stops push to one device.</summary>
     Task UnregisterAsync(int id, CancellationToken cancellationToken = default);
@@ -102,14 +103,15 @@ public class DeviceService(
             })
             .ToListAsync(cancellationToken);
 
-    public Task<DeviceDto> RegisterAsync(RegisterDeviceRequest request, CancellationToken cancellationToken = default) =>
-        RegisterForAsync(null, request, cancellationToken);
+    public Task<DeviceDto> RegisterAsync(RegisterDeviceRequest request, int userId, CancellationToken cancellationToken = default) =>
+        RegisterForAsync(null, userId, request, cancellationToken);
 
     /// <summary>
-    /// Adds or refreshes a device for a client, or for the admins when <paramref name="clientId"/> is null.
+    /// Adds or refreshes a device for a client, or for one of our users when <paramref name="clientId"/> is null.
     /// A browser has one FCM address, so registering it again for someone else moves it to them.
     /// </summary>
-    private async Task<DeviceDto> RegisterForAsync(int? clientId, RegisterDeviceRequest request, CancellationToken cancellationToken)
+    private async Task<DeviceDto> RegisterForAsync(
+        int? clientId, int? userId, RegisterDeviceRequest request, CancellationToken cancellationToken)
     {
         var token = request.Token.Trim();
         if (token.Length == 0)
@@ -123,11 +125,12 @@ public class DeviceService(
             device = new DeviceToken { Token = token };
             await devices.AddAsync(device, cancellationToken);
             logger.LogInformation("Registered a new push device ({Platform}, {DeviceName}) for {Owner}",
-                request.Platform, name, clientId is null ? "admins" : $"client {clientId}");
+                request.Platform, name, clientId is null ? $"user {userId}" : $"client {clientId}");
         }
 
         // Same token again: the browser refreshed its registration. Turning it on again reactivates it.
         device.ClientId = clientId;
+        device.UserId = userId;
         device.Platform = request.Platform;
         device.DeviceName = name;
         device.IsActive = true;
@@ -294,7 +297,7 @@ public class DeviceService(
         string linkToken, RegisterDeviceRequest request, CancellationToken cancellationToken = default)
     {
         var client = await FindByLinkAsync(linkToken, cancellationToken);
-        return await RegisterForAsync(client.Id, request, cancellationToken);
+        return await RegisterForAsync(client.Id, null, request, cancellationToken);
     }
 
     public async Task UnregisterClientDeviceAsync(string linkToken, string deviceToken, CancellationToken cancellationToken = default)

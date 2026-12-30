@@ -19,7 +19,7 @@
 
     <div class="nav-label">Menu</div>
     <mat-nav-list>
-      @for (item of navItems; track item.path) {
+      @for (item of navItems(); track item.path) {
         <a
           mat-list-item
           [routerLink]="item.path"
@@ -52,10 +52,24 @@
         <span class="toolbar-title">{{ company.name }}</span>
       }
       <span class="toolbar-spacer"></span>
-      <span class="toolbar-user" matTooltip="Sign-in is added in Phase 8">
-        <span class="avatar" aria-hidden="true">A</span>
-        <span class="hide-phone">Admin</span>
-      </span>
+      <button type="button" class="toolbar-user" [matMenuTriggerFor]="accountMenu" aria-label="Your account">
+        <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+        <span class="hide-phone">{{ user()?.fullName }}</span>
+      </button>
+      <mat-menu #accountMenu="matMenu" xPosition="before">
+        <div class="account-info">
+          <b>{{ user()?.fullName }}</b>
+          <span class="muted small">{{ user()?.email }}</span>
+        </div>
+        <button mat-menu-item type="button" (click)="changePassword()">
+          <mat-icon>key</mat-icon>
+          <span>Change password</span>
+        </button>
+        <button mat-menu-item type="button" (click)="signOut()">
+          <mat-icon>logout</mat-icon>
+          <span>Sign out</span>
+        </button>
+      </mat-menu>
     </mat-toolbar>
 
     <div class="progress-slot" aria-hidden="true">
