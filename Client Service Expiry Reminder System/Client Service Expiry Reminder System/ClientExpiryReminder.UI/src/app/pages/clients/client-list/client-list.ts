@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -39,6 +40,7 @@ import { ExpiryCell } from '../../../shared/components/expiry-cell';
 import { PageHeader } from '../../../shared/components/page-header';
 import { StatusBadge } from '../../../shared/components/status-badge';
 import { DmyDatePipe, IndianPhonePipe } from '../../../shared/pipes/display.pipes';
+import { ClientImportDialog } from '../client-import/client-import-dialog';
 
 const SORT_COLUMNS: Record<string, ClientSortBy> = {
   clientName: 'Name',
@@ -81,6 +83,7 @@ const DEFAULT_PAGE_SIZE = 10;
 export class ClientList implements OnInit {
   private readonly clientApi = inject(ClientApiService);
   private readonly confirmDialog = inject(ConfirmDialogService);
+  private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -140,10 +143,7 @@ export class ClientList implements OnInit {
   ngOnInit(): void {
     if (this.viewport.isPhone()) this.filtersOpen.set(false);
 
-    this.clientApi
-      .getAreas()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((areas) => this.areas.set(areas));
+    this.loadAreas();
 
     this.load$
       .pipe(
@@ -191,6 +191,20 @@ export class ClientList implements OnInit {
       this.restore(params);
       this.load$.next();
     });
+  }
+
+  /** Opens the Excel import; it closes with the number of clients added. */
+  protected importClients(): void {
+    this.dialog
+      .open<ClientImportDialog, void, number>(ClientImportDialog, { width: '760px', maxWidth: '94vw', autoFocus: 'dialog' })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((count) => {
+        if (!count) return;
+        this.toast.success(`${count} ${count === 1 ? 'client' : 'clients'} imported.`);
+        this.loadAreas();
+        this.load$.next();
+      });
   }
 
   protected onSort(sort: Sort): void {
@@ -259,6 +273,13 @@ export class ClientList implements OnInit {
         this.toast.success(message);
         this.load$.next();
       });
+  }
+
+  private loadAreas(): void {
+    this.clientApi
+      .getAreas()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((areas) => this.areas.set(areas));
   }
 
   private buildQuery(): ClientQuery {

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -44,6 +45,7 @@ const DEFAULT_PAGE_SIZE = 25;
 @Component({
   selector: 'app-notification-history',
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     RouterLink,
     MatTableModule,
@@ -106,7 +108,7 @@ export class NotificationHistory implements OnInit {
 
   protected readonly columns = computed(() =>
     this.viewport.isPhone()
-      ? ['createdAt', 'client', 'deliveryStatus', 'actions']
+      ? ['client', 'deliveryStatus']
       : ['createdAt', 'client', 'reminder', 'deliveryStatus', 'actions'],
   );
 

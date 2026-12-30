@@ -7,7 +7,8 @@ using MimeKit;
 
 namespace ClientExpiryReminder.API.Services.Notifications;
 
-public sealed record EmailMessage(IReadOnlyList<string> To, string Subject, string TextBody, string? HtmlBody = null);
+public sealed record EmailMessage(
+    IReadOnlyList<string> To, string Subject, string TextBody, string? HtmlBody = null);
 
 public interface IEmailSender
 {
@@ -56,7 +57,11 @@ public sealed class SmtpEmailSender(
             return;
         }
 
-        using var client = new SmtpClient { Timeout = _options.TimeoutSeconds * 1000 };
+        using var client = new SmtpClient
+        {
+            Timeout = _options.TimeoutSeconds * 1000,
+            CheckCertificateRevocation = _options.CheckCertificateRevocation,
+        };
         await client.ConnectAsync(_options.Host!, _options.Port, ParseSecurity(_options.Security), cancellationToken);
         if (!string.IsNullOrWhiteSpace(_options.UserName))
             await client.AuthenticateAsync(_options.UserName, _options.Password ?? string.Empty, cancellationToken);
@@ -72,8 +77,8 @@ public sealed class SmtpEmailSender(
         foreach (var to in message.To)
             mime.To.Add(MailboxAddress.Parse(to));
 
-        // Every email carries the company's header (logo, name) and footer (address, GSTIN).
-        var builder = new BodyBuilder { TextBody = EmailLayout.WrapText(message.TextBody, _company) };
+        // Every email carries the company's header (logo, name) and the footer (address, phones).
+        var builder = new BodyBuilder { TextBody = EmailLayout.WrapText(message.TextBody) };
         var logoPath = string.IsNullOrWhiteSpace(_company.LogoPath)
             ? null
             : Path.Combine(environment.ContentRootPath, _company.LogoPath);

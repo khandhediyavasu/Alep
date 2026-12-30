@@ -1,4 +1,5 @@
 using ClientExpiryReminder.API.DTOs;
+using ClientExpiryReminder.API.Helpers;
 using ClientExpiryReminder.API.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,8 +8,11 @@ namespace ClientExpiryReminder.API.Controllers;
 /// <summary>Client management: list, view, create, update and (soft) delete clients.</summary>
 [Route("api/clients")]
 [ProducesResponseType<ApiResponse>(StatusCodes.Status400BadRequest)]
-public class ClientsController(IClientService clientService) : ApiControllerBase
+public class ClientsController(IClientService clientService, IClientImportService importService) : ApiControllerBase
 {
+    /// <summary>Enough for thousands of clients, and below nginx's 10 MB limit.</summary>
+    private const int MaxImportBytes = 5 * 1024 * 1024;
+
     /// <summary>Searches, filters, sorts and pages active clients.</summary>
     /// <remarks>
     /// Examples:
@@ -52,6 +56,22 @@ public class ClientsController(IClientService clientService) : ApiControllerBase
     {
         var client = await clientService.CreateClientAsync(request, cancellationToken);
         return CreatedResponse(nameof(GetClient), new { id = client.Id }, client, "Client created successfully.");
+    }
+
+    /// <summary>Adds the clients of an Excel file (.xlsx) that are not in the system yet; existing clients are not changed.</summary>
+    /// <remarks>With <c>preview=true</c> (the default) nothing is saved: the result says what would happen to each row.</remarks>
+    [HttpPost("import")]
+    [RequestSizeLimit(MaxImportBytes)]
+    [ProducesResponseType<ApiResponse<ClientImportResultDto>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<ClientImportResultDto>>> ImportClients(
+        IFormFile? file, [FromQuery] bool preview = true, CancellationToken cancellationToken = default)
+    {
+        if (file is null || file.Length == 0)
+            throw new BusinessValidationException("Choose an Excel file to import.");
+
+        await using var stream = file.OpenReadStream();
+        var result = await importService.ImportAsync(stream, preview, cancellationToken);
+        return OkResponse(result, preview ? null : $"{result.NewCount} {(result.NewCount == 1 ? "client" : "clients")} imported.");
     }
 
     /// <summary>Replaces all fields of a client.</summary>

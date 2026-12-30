@@ -60,6 +60,7 @@ export class Shell {
     { path: '/inquiries', label: 'Inquiries', icon: 'contact_phone' },
     { path: '/clients', label: 'Client Management', icon: 'groups' },
     { path: '/reports', label: 'Expiry Reports', icon: 'event_busy' },
+    { path: '/greetings', label: 'Greetings', icon: 'celebration' },
     { path: '/notifications', label: 'Notification History', icon: 'notifications' },
     { path: '/settings', label: 'Settings', icon: 'settings' },
     { path: '/users', label: 'Users', icon: 'manage_accounts', superAdminOnly: true },

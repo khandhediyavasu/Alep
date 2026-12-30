@@ -171,7 +171,8 @@ export class ExpiryTable implements OnInit {
   });
 
   protected readonly columns = computed(() => {
-    if (this.viewport.isPhone()) return ['clientName', 'serviceType', 'expiryDate', 'status'];
+    // The coloured caption under the date already tells the status.
+    if (this.viewport.isPhone()) return ['clientName', 'serviceType', 'expiryDate'];
     if (this.viewport.isCompact()) return ['clientName', 'area', 'serviceType', 'expiryDate', 'status'];
     return ['clientName', 'area', 'phoneNumber', 'serviceType', 'expiryDate', 'status'];
   });

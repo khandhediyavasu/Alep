@@ -3,8 +3,10 @@ import { ServiceType } from './client.models';
 /**
  * Manual: sent by hand from a client's page ("Send reminder email").
  * InquirySummary: the weekly inquiry summary to admins.
+ * InquiryThankYou: the thank-you letter emailed to the person who made an inquiry.
+ * Greeting: a festival or New Year email to a client.
  */
-export type NotificationType = 'Reminder' | 'Test' | 'Manual' | 'InquirySummary';
+export type NotificationType = 'Reminder' | 'Test' | 'Manual' | 'InquirySummary' | 'InquiryThankYou' | 'Greeting';
 
 export type WeekDay = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday';
 export const WEEK_DAYS: readonly WeekDay[] = [
@@ -39,6 +41,10 @@ export interface NotificationLog {
   clientId: number | null;
   clientName: string | null;
   clientDeleted: boolean;
+  /** Thank-you emails: the inquiry they were sent for. */
+  inquiryId: number | null;
+  /** Greeting emails: the greeting they were made from. */
+  greetingId: number | null;
   serviceType: ServiceType | null;
   expiryDate: string | null;
   /** 30, 15, 7, 3, 1 or 0 days before expiry. */

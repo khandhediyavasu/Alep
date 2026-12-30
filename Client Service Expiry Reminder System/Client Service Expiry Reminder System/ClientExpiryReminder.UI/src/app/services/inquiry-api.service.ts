@@ -59,6 +59,11 @@ export class InquiryApiService {
     return this.http.delete<ApiResponse<Inquiry>>(`${this.baseUrl}/${id}/remarks/${remarkId}`).pipe(map(unwrapData));
   }
 
+  /** Emails the thank-you letter (documents required) to the inquiry's email address. */
+  sendThankYouEmail(id: number): Observable<ApiResponse<Inquiry>> {
+    return this.http.post<ApiResponse<Inquiry>>(`${this.baseUrl}/${id}/thank-you-email`, {});
+  }
+
   /** Creates the client and marks the inquiry converted, in one step. */
   convertToClient(id: number, request: ClientSaveRequest): Observable<ApiResponse<Client>> {
     return this.http.post<ApiResponse<Client>>(`${this.baseUrl}/${id}/convert`, request);

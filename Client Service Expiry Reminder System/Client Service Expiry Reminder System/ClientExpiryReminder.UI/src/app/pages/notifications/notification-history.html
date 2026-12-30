@@ -119,6 +119,8 @@
             <span class="muted">Test</span>
           } @else if (row.notificationType === 'InquirySummary') {
             <a class="cell-link" routerLink="/inquiries">Inquiries</a>
+          } @else if (row.inquiryId) {
+            <a class="cell-link" [routerLink]="['/inquiries', row.inquiryId]">Inquiry INQ-{{ row.inquiryId.toString().padStart(4, '0') }}</a>
           } @else if (row.clientDeleted) {
             <span>{{ row.clientName }}</span>
             <span class="muted small"> (deleted)</span>
@@ -129,6 +131,7 @@
             <span class="service-chip inline-chip" [matTooltip]="serviceName(row.serviceType)">{{ row.serviceType }}</span>
           }
           @if (viewport.isPhone()) {
+            <div class="muted small">{{ row.createdAt | timestamp }}</div>
             @if (row.reminderDays !== null) {
               <div class="muted small">{{ describeInterval(row.reminderDays) }}</div>
             }
@@ -150,6 +153,12 @@
           } @else if (row.notificationType === 'InquirySummary') {
             <div>Inquiry summary</div>
             <div class="muted small">To admins</div>
+          } @else if (row.notificationType === 'InquiryThankYou') {
+            <div>Thank-you letter</div>
+            <div class="muted small">To the inquirer</div>
+          } @else if (row.notificationType === 'Greeting') {
+            <div>Greeting</div>
+            <div class="muted small">{{ row.title }}</div>
           } @else if (row.notificationType === 'Test') {
             <span class="muted">Test</span>
           } @else {
@@ -180,28 +189,16 @@
               {{ row.errorMessage }}
             </div>
           }
+          @if (viewport.isPhone()) {
+            <ng-container [ngTemplateOutlet]="retryButton" [ngTemplateOutletContext]="{ $implicit: row }" />
+          }
         </td>
       </ng-container>
 
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
         <td mat-cell *matCellDef="let row" class="actions-cell">
-          @if (row.canRetry) {
-            <button
-              mat-stroked-button
-              type="button"
-              (click)="retry(row)"
-              [disabled]="retrying() !== null"
-              [attr.aria-label]="'Retry notification to ' + (row.clientName ?? 'client')"
-            >
-              @if (retrying() === row.id) {
-                <mat-spinner diameter="16" class="button-spinner" />
-              } @else {
-                <mat-icon>replay</mat-icon>
-              }
-              Retry
-            </button>
-          }
+          <ng-container [ngTemplateOutlet]="retryButton" [ngTemplateOutletContext]="{ $implicit: row }" />
         </td>
       </ng-container>
 
@@ -231,6 +228,25 @@
       </tr>
     </table>
   </div>
+
+  <ng-template #retryButton let-row>
+      @if (row.canRetry) {
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="retry(row)"
+          [disabled]="retrying() !== null"
+          [attr.aria-label]="'Retry notification to ' + (row.clientName ?? 'client')"
+        >
+          @if (retrying() === row.id) {
+            <mat-spinner diameter="16" class="button-spinner" />
+          } @else {
+            <mat-icon>replay</mat-icon>
+          }
+          Retry
+        </button>
+      }
+  </ng-template>
 
   <mat-paginator
     [length]="total()"

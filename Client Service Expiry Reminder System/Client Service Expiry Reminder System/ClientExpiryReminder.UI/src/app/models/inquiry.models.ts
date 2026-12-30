@@ -87,6 +87,8 @@ export interface Inquiry {
   /** Null if the client has since been deleted. */
   convertedClientName: string | null;
   convertedAt: string | null;
+  /** When the thank-you letter was last emailed to the inquirer (ISO, UTC); null = never. */
+  thankYouEmailSentAt: string | null;
   createdAt: string;
   updatedAt: string;
 }

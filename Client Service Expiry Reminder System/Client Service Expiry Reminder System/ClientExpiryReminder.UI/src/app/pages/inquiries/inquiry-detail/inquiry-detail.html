@@ -78,6 +78,28 @@
             <span class="muted">—</span>
           }
         </dd>
+        <dt>Thank-you email</dt>
+        <dd>
+          @if (i.thankYouEmailSentAt) {
+            <span>Sent {{ i.thankYouEmailSentAt | timestamp }}</span>
+          } @else if (i.emailAddress) {
+            <span class="muted">Not sent</span>
+          } @else {
+            <span class="muted">No email address</span>
+          }
+          @if (i.emailAddress) {
+            <div class="thank-you-action">
+              <button mat-stroked-button type="button" (click)="sendThankYouEmail()" [disabled]="sendingEmail()">
+                @if (sendingEmail()) {
+                  <mat-spinner diameter="18" class="button-spinner" />
+                } @else {
+                  <mat-icon>forward_to_inbox</mat-icon>
+                }
+                {{ i.thankYouEmailSentAt ? 'Send again' : 'Send thank-you email' }}
+              </button>
+            </div>
+          }
+        </dd>
         <dt>Inquiry date</dt>
         <dd>{{ i.inquiryDate | dmyDate }} · {{ i.sourceLabel }}</dd>
         <dt>Last updated</dt>

@@ -32,6 +32,7 @@ public static class InquiryMapper
         ConvertedClientId = inquiry.ConvertedClientId,
         ConvertedClientName = inquiry.ConvertedClient?.IsActive == true ? inquiry.ConvertedClient.ClientName : null,
         ConvertedAt = inquiry.ConvertedAt,
+        ThankYouEmailSentAt = inquiry.ThankYouEmailSentAt,
         CreatedAt = inquiry.CreatedAt,
         UpdatedAt = inquiry.UpdatedAt
     };

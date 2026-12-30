@@ -13,21 +13,22 @@ public class EmailLayoutTests
 {
     private static readonly CompanyOptions Company = new()
     {
-        Name = "ALEP Environmental Services",
-        Gstin = "24AAPFK6669L1ZJ",
-        AddressLines = ["1316, Fortune Business Hub, Nr. Science City Road, Sola,", "Ahmedabad – 380060 Gujarat, India."]
+        Name = "ALEP Environmental Services"
     };
 
-    [Fact]
-    public void Text_emails_end_with_the_company_signature()
-    {
-        var text = EmailLayout.WrapText("Dear ABC,\n\nYour CTE expires soon.\n\nRegards,", Company);
+    private const string Footer =
+        "ALEP MANAGEMENT LLP | www.alepmanagement.com\n" +
+        "1316, Fortune Business Hub, Nr. Science City, Science City Road,\n" +
+        "Sola, Ahmedabad-380060, Gujarat\n" +
+        "technical@alepmanagement.com\n\n" +
+        "+91 95121 12179\n+91 95121 12104";
 
-        Assert.Equal(
-            "Dear ABC,\n\nYour CTE expires soon.\n\nRegards,\n\n--\nALEP Environmental Services\n" +
-            "1316, Fortune Business Hub, Nr. Science City Road, Sola,\nAhmedabad – 380060 Gujarat, India.\n" +
-            "GSTIN: 24AAPFK6669L1ZJ",
-            text);
+    [Fact]
+    public void Text_emails_end_with_the_footer()
+    {
+        var text = EmailLayout.WrapText("Dear ABC,\n\nYour CTE expires soon.\n\nRegards,");
+
+        Assert.Equal("Dear ABC,\n\nYour CTE expires soon.\n\nRegards,\n\n--\n" + Footer, text);
     }
 
     [Fact]
@@ -47,15 +48,18 @@ public class EmailLayoutTests
     }
 
     [Fact]
-    public void Html_emails_get_the_logo_header_and_address_footer()
+    public void Html_emails_get_the_logo_header_and_contact_footer()
     {
         var html = EmailLayout.WrapHtml("<p>Dear <b>ABC</b></p>", "Dear ABC", Company, hasLogo: true);
 
         Assert.Contains("cid:company-logo", html);
         Assert.Contains("ALEP ENVIRONMENTAL SERVICES", html);           // header
         Assert.Contains("<p>Dear <b>ABC</b></p>", html);               // the message itself, unchanged
-        Assert.Contains("1316, Fortune Business Hub", html);           // footer
-        Assert.Contains("GSTIN: 24AAPFK6669L1ZJ", html);
+        Assert.Contains("ALEP MANAGEMENT LLP</b> | <a href=\"https://www.alepmanagement.com\"", html); // footer
+        Assert.Contains("Nr. Science City, Science City Road,<br>Sola, Ahmedabad-380060, Gujarat", html);
+        Assert.Contains("mailto:technical@alepmanagement.com", html);
+        Assert.Contains("+91 95121 12179<br>+91 95121 12104", html);
+        Assert.DoesNotContain("GSTIN", html);
     }
 
     [Fact]
@@ -86,7 +90,7 @@ public class EmailLayoutTests
             var file = Assert.Single(Directory.GetFiles(Path.Combine(root, "mail"), "*.eml"));
             var mime = await MimeMessage.LoadAsync(file);
             Assert.Equal("ALEP Environmental Services", mime.From.Mailboxes.Single().Name);
-            Assert.EndsWith("GSTIN: 24AAPFK6669L1ZJ", mime.TextBody);
+            Assert.EndsWith(Footer, mime.TextBody.ReplaceLineEndings("\n").TrimEnd());
             Assert.Contains("cid:company-logo", mime.HtmlBody);
             Assert.Contains(mime.BodyParts, p => p.ContentId == "company-logo");
         }

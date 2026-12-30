@@ -332,6 +332,83 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ClientExpiryReminder.API.Models.Greeting", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AutoSend")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<DateOnly?>("GreetingDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Heading")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateOnly?>("LastAutoSentOn")
+                        .IsConcurrencyToken()
+                        .HasColumnType("date");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("RepeatsYearly")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .IsUnicode(false)
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(0)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("Id")
+                        .HasName("PK_Greetings");
+
+                    b.ToTable("Greetings", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Greetings_AutoSend", "[AutoSend] = 0 OR [GreetingDate] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_Greetings_GreetingDate_Range", "[GreetingDate] BETWEEN '2000-01-01' AND '2099-12-31'");
+
+                            t.HasCheckConstraint("CK_Greetings_Name", "LEN(TRIM([Name])) > 0");
+
+                            t.HasCheckConstraint("CK_Greetings_Theme", "[Theme] IN ('NewYear', 'Festival', 'Nature', 'Simple')");
+                        });
+                });
+
             modelBuilder.Entity("ClientExpiryReminder.API.Models.Inquiry", b =>
                 {
                     b.Property<int>("Id")
@@ -405,6 +482,9 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .HasMaxLength(20)
                         .IsUnicode(false)
                         .HasColumnType("varchar(20)");
+
+                    b.Property<DateTime?>("ThankYouEmailSentAt")
+                        .HasColumnType("datetime2(0)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .ValueGeneratedOnAdd()
@@ -544,6 +624,12 @@ namespace ClientExpiryReminder.API.Data.Migrations
                     b.Property<DateOnly?>("ExpiryDate")
                         .HasColumnType("date");
 
+                    b.Property<int?>("GreetingId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("InquiryId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("LastAttemptAt")
                         .HasColumnType("datetime2(0)");
 
@@ -599,11 +685,19 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .IsDescending()
                         .HasDatabaseName("IX_NotificationLogs_CreatedAt");
 
+                    b.HasIndex("InquiryId")
+                        .HasDatabaseName("IX_NotificationLogs_InquiryId")
+                        .HasFilter("[InquiryId] IS NOT NULL");
+
                     b.HasIndex("DeliveryStatus", "AttemptCount")
                         .HasDatabaseName("IX_NotificationLogs_Retry")
                         .HasFilter("[DeliveryStatus] IN ('Failed', 'Pending')");
 
                     SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("DeliveryStatus", "AttemptCount"), new[] { "LastAttemptAt", "CreatedAt" });
+
+                    b.HasIndex("GreetingId", "CreatedAt")
+                        .HasDatabaseName("IX_NotificationLogs_GreetingId_CreatedAt")
+                        .HasFilter("[GreetingId] IS NOT NULL");
 
                     b.HasIndex("ClientId", "ServiceType", "OtherServiceId", "ExpiryDate", "ReminderDays", "NotificationChannel")
                         .IsUnique()
@@ -618,7 +712,7 @@ namespace ClientExpiryReminder.API.Data.Migrations
 
                             t.HasCheckConstraint("CK_NotificationLogs_NotificationChannel", "[NotificationChannel] IN ('Push', 'Email', 'ClientEmail', 'ClientPush')");
 
-                            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary')");
+                            t.HasCheckConstraint("CK_NotificationLogs_NotificationType", "[NotificationType] IN ('Reminder', 'Test', 'Manual', 'InquirySummary', 'InquiryThankYou', 'Greeting')");
 
                             t.HasCheckConstraint("CK_NotificationLogs_ReminderDays", "[ReminderDays] BETWEEN 0 AND 365");
 
@@ -793,6 +887,18 @@ namespace ClientExpiryReminder.API.Data.Migrations
                         .HasForeignKey("ClientId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .HasConstraintName("FK_NotificationLogs_Clients");
+
+                    b.HasOne("ClientExpiryReminder.API.Models.Greeting", null)
+                        .WithMany()
+                        .HasForeignKey("GreetingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_NotificationLogs_Greetings");
+
+                    b.HasOne("ClientExpiryReminder.API.Models.Inquiry", null)
+                        .WithMany()
+                        .HasForeignKey("InquiryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_NotificationLogs_Inquiries");
 
                     b.Navigation("Client");
                 });

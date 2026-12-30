@@ -127,6 +127,9 @@ mat-nav-list {
 .shell-content {
   display: flex;
   flex-direction: column;
+  // The page only scrolls up and down: no sideways drag, no rubber-band bounce on phones.
+  overflow-x: hidden;
+  overscroll-behavior: none;
   background: var(--app-background);
 }
 
@@ -241,7 +244,16 @@ mat-nav-list {
 
   .shell-toolbar {
     height: 56px;
-    padding: 0 12px 0 6px;
+    padding: 0 8px;
+    // A blurred bar flickers while scrolling on some phones.
+    background: #fff;
+    backdrop-filter: none;
+  }
+
+  .toolbar-title {
+    font-size: 0.95rem;
+    line-height: 1.2;
+    white-space: normal;
   }
 
   .progress-slot {
@@ -250,10 +262,6 @@ mat-nav-list {
 
   .shell-main {
     padding: 14px 12px 24px;
-  }
-
-  .toolbar-title {
-    font-size: 0.9rem;
   }
 
   .toolbar-user {

@@ -1,0 +1,297 @@
+<app-page-header
+  [heading]="isEdit() ? (greeting()?.name ?? 'Greeting') : 'New greeting'"
+  subtitle="Write the email, check the preview, then send it or give it a date."
+>
+  <a mat-button routerLink="/greetings">
+    <mat-icon>arrow_back</mat-icon>
+    All greetings
+  </a>
+  @if (greeting()) {
+    <button mat-stroked-button type="button" class="danger-outline" (click)="deleteGreeting()" [disabled]="deleting()">
+      <mat-icon>delete</mat-icon>
+      Delete
+    </button>
+  }
+</app-page-header>
+
+@if (notFound()) {
+  <section class="panel empty-panel">
+    <mat-icon class="state-icon">search_off</mat-icon>
+    <p>This greeting does not exist or has been deleted.</p>
+    <a mat-stroked-button routerLink="/greetings">Back to greetings</a>
+  </section>
+} @else if (loading()) {
+  <section class="panel empty-panel"><mat-spinner diameter="36" /></section>
+} @else {
+  <div class="greeting-editor">
+    <form class="panel form-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      @if (formError()) {
+        <div class="form-banner" role="alert">
+          <mat-icon>error</mat-icon>
+          <span>{{ formError() }}</span>
+        </div>
+      }
+
+      <h2 class="form-section-title">Email</h2>
+      <p class="muted small form-section-help">
+        <b>{{ '{client}' }}</b> becomes the client's name and <b>{{ '{year}' }}</b> the year of the festival.
+      </p>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Name</mat-label>
+          <input matInput formControlName="name" maxlength="100" required autocomplete="off" placeholder="Diwali" />
+          <mat-hint>Only for you; clients don't see it</mat-hint>
+          @if (form.controls.name.invalid) {
+            <mat-error>{{ errorFor('name') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Design</mat-label>
+          <mat-select formControlName="theme">
+            @for (t of themes; track t.theme) {
+              <mat-option [value]="t.theme">
+                <span class="greeting-dot" [class]="'theme-' + t.theme" aria-hidden="true"></span>
+                {{ t.label }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field class="span-2">
+          <mat-label>Email subject</mat-label>
+          <input matInput formControlName="subject" maxlength="200" required autocomplete="off" />
+          @if (form.controls.subject.invalid) {
+            <mat-error>{{ errorFor('subject') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field class="span-2">
+          <mat-label>Heading</mat-label>
+          <input matInput formControlName="heading" maxlength="150" required autocomplete="off" />
+          <mat-hint>The large text in the banner</mat-hint>
+          @if (form.controls.heading.invalid) {
+            <mat-error>{{ errorFor('heading') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="span-2 format-bar" role="toolbar" aria-label="Message formatting">
+          @for (f of formats; track f.format) {
+            <button
+              mat-icon-button
+              type="button"
+              (mousedown)="$event.preventDefault()"
+              (click)="format(messageBox, f.format)"
+              [matTooltip]="f.shortcut ? f.label + ' (Ctrl+' + f.shortcut + ')' : f.label"
+              [attr.aria-label]="f.label"
+            >
+              <mat-icon>{{ f.icon }}</mat-icon>
+            </button>
+          }
+          <span class="muted small">Select text, then choose a style</span>
+        </div>
+
+        <mat-form-field class="span-2">
+          <mat-label>Message</mat-label>
+          <textarea
+            #messageBox
+            matInput
+            formControlName="message"
+            rows="12"
+            maxlength="4000"
+            required
+            (keydown)="onMessageKey($event, messageBox)"
+          ></textarea>
+          <mat-hint>Marks like **bold** show as formatting in the preview</mat-hint>
+          <mat-hint align="end">{{ values().message?.length ?? 0 }} / 4000</mat-hint>
+          @if (form.controls.message.invalid) {
+            <mat-error>{{ errorFor('message') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <h2 class="form-section-title">Date</h2>
+      <div class="form-grid">
+        <mat-form-field>
+          <mat-label>Festival date</mat-label>
+          <input
+            matInput
+            [matDatepicker]="datePicker"
+            formControlName="greetingDate"
+            [min]="minDate"
+            [max]="maxDate"
+            placeholder="DD-MM-YYYY"
+            autocomplete="off"
+          />
+          <mat-datepicker-toggle matIconSuffix [for]="datePicker" />
+          <mat-datepicker #datePicker />
+          @if (form.controls.greetingDate.invalid) {
+            <mat-error>{{ errorFor('greetingDate') }}</mat-error>
+          } @else {
+            <mat-hint>Needed only for automatic sending</mat-hint>
+          }
+        </mat-form-field>
+
+        <div class="greeting-switches">
+          <mat-checkbox formControlName="repeatsYearly">Same date every year</mat-checkbox>
+          <mat-slide-toggle formControlName="autoSend">Send automatically on this date</mat-slide-toggle>
+        </div>
+      </div>
+      @if (values().autoSend) {
+        <p class="info-note small">
+          <mat-icon inline>info</mat-icon>
+          <span>
+            Goes to every active client and open inquiry at {{ greeting()?.runTime ?? 'the daily reminder time' }} India time.
+            @if (!values().repeatsYearly) {
+              It is sent once; set a new date next year.
+            }
+          </span>
+        </p>
+      }
+
+      <div class="form-actions">
+        <a mat-button routerLink="/greetings">Cancel</a>
+        <button mat-flat-button type="submit" [disabled]="saving() || (isEdit() && !form.dirty)">
+          @if (saving()) {
+            <mat-spinner diameter="18" class="button-spinner" />
+          } @else {
+            <mat-icon>save</mat-icon>
+          }
+          Save
+        </button>
+      </div>
+    </form>
+
+    <section class="panel greeting-preview" aria-label="Preview">
+      <h2 class="form-section-title">Preview</h2>
+      @if (previewHtml(); as html) {
+        <p class="small greeting-preview-subject"><span class="muted">Subject:</span> {{ previewSubject() }}</p>
+        <iframe title="Email preview" sandbox="allow-same-origin" [srcdoc]="html"></iframe>
+      } @else {
+        <p class="muted small">Fill in the subject, heading and message to see the email.</p>
+      }
+    </section>
+
+    @if (greeting()) {
+      <section class="panel form-panel greeting-send" aria-label="Send">
+        <h2 class="form-section-title">Send by hand</h2>
+
+        @if (form.dirty) {
+          <p class="info-note small">
+            <mat-icon inline>info</mat-icon>
+            <span>Save your changes first; the saved version is sent.</span>
+          </p>
+        }
+
+        <div class="greeting-test">
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>Your email address</mat-label>
+            <input matInput type="email" [formControl]="testAddress" maxlength="256" autocomplete="email" />
+            @if (testAddress.invalid) {
+              <mat-error>Enter a valid email address.</mat-error>
+            }
+          </mat-form-field>
+          <button mat-stroked-button type="button" (click)="sendTest()" [disabled]="testing() || form.dirty">
+            @if (testing()) {
+              <mat-spinner diameter="18" class="button-spinner" />
+            } @else {
+              <mat-icon>mail</mat-icon>
+            }
+            Send a test to me
+          </button>
+        </div>
+
+        @if (recipientsError()) {
+          <p class="field-error" role="alert">
+            {{ recipientsError() }}
+            <button mat-button type="button" (click)="reloadRecipients()">Try again</button>
+          </p>
+        }
+
+        <div class="greeting-recipients">
+          <table class="greeting-table">
+            <thead>
+              <tr>
+                <th>
+                  <mat-checkbox
+                    [checked]="allSelected()"
+                    [indeterminate]="selected().size > 0 && !allSelected()"
+                    (change)="toggleAll($event.checked)"
+                    [disabled]="!selectable().length"
+                    aria-label="Choose everyone"
+                  />
+                </th>
+                <th>Active clients and open inquiries</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of recipients(); track keyOf(r)) {
+                <tr>
+                  <td>
+                    <mat-checkbox
+                      [checked]="selected().has(keyOf(r))"
+                      (change)="toggle(keyOf(r), $event.checked)"
+                      [disabled]="r.status === 'Pending'"
+                      [aria-label]="'Send to ' + r.name"
+                    />
+                  </td>
+                  <td>
+                    <div>
+                      {{ r.name }}
+                      @if (r.inquiryId) {
+                        <span class="service-chip inline-chip">Inquiry</span>
+                      }
+                    </div>
+                    <div class="muted small">{{ r.emailAddress }}</div>
+                    @if (r.sameEmailAs) {
+                      <div class="muted small">Same email as {{ r.sameEmailAs }}; tick to send here too</div>
+                    }
+                  </td>
+                  <td>
+                    @if (r.status === 'Pending') {
+                      <span class="status-badge delivery-Pending">Sending</span>
+                    } @else if (r.status) {
+                      <span class="status-badge" [class]="'delivery-' + r.status">{{ r.status }}</span>
+                      <div class="muted small">{{ r.statusAt | timestamp }}</div>
+                      @if (r.errorMessage) {
+                        <div class="small error-line" [matTooltip]="r.errorMessage">{{ r.errorMessage }}</div>
+                      }
+                    } @else {
+                      <span class="muted small">Not sent</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="muted small">No active clients or open inquiries with an email address.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="form-actions greeting-send-actions">
+          <span class="muted small">
+            {{ counts().sent }} sent
+            @if (counts().failed) {
+              · {{ counts().failed }} failed
+            }
+            @if (counts().waiting) {
+              · {{ counts().waiting }} on the way
+            }
+          </span>
+          <span class="toolbar-spacer"></span>
+          <button mat-flat-button type="button" (click)="send()" [disabled]="queueing() || form.dirty || !selected().size">
+            @if (queueing()) {
+              <mat-spinner diameter="18" class="button-spinner" />
+            } @else {
+              <mat-icon>send</mat-icon>
+            }
+            Send to {{ selected().size }} {{ selected().size === 1 ? 'person' : 'people' }}
+          </button>
+        </div>
+      </section>
+    }
+  </div>
+}

@@ -26,6 +26,7 @@ public class DbSeeder(
         await SeedRolesAsync(cancellationToken);
         await SeedSuperAdminAsync(cancellationToken);
         await SeedSettingsAsync(cancellationToken);
+        await SeedGreetingsAsync(cancellationToken);
 
         if (options.Value.SeedSampleData)
             await SeedSampleClientsAsync(cancellationToken);
@@ -109,6 +110,18 @@ public class DbSeeder(
         await db.SaveChangesAsync(ct);
         logger.LogInformation("Seeded {Count} application setting(s): {Names}",
             missing.Count, string.Join(", ", missing.Select(m => m.Name)));
+    }
+
+    /// <summary>The New Year greeting, once. Deleted greetings count, so it does not come back after being deleted.</summary>
+    private async Task SeedGreetingsAsync(CancellationToken ct)
+    {
+        if (await db.Greetings.IgnoreQueryFilters().AnyAsync(ct))
+            return;
+
+        var greeting = GreetingTemplate.NewYear(clock.Today);
+        db.Greetings.Add(greeting);
+        await db.SaveChangesAsync(ct);
+        logger.LogInformation("Seeded greeting {Name} (automatic sending is off)", greeting.Name);
     }
 
     /// <summary>

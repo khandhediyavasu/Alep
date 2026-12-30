@@ -119,6 +119,7 @@ body {
 
 body {
   margin: 0;
+  overscroll-behavior: none;
   font-family: Inter, 'Segoe UI', Arial, sans-serif;
   background: var(--app-background);
   color: #1c261e;
@@ -1479,6 +1480,10 @@ td .account-chip {
   background: var(--status-active-bg);
 }
 
+.thank-you-action {
+  margin-top: 8px;
+}
+
 .remark-form {
   margin-bottom: 16px;
 
@@ -1564,5 +1569,219 @@ td .account-chip {
 
   .remark-text-body {
     white-space: pre-line;
+  }
+}
+
+// ---- Greetings (festival and New Year emails) ----------------------------------------------
+.greeting-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.greeting-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: inherit;
+  text-decoration: none;
+  transition: box-shadow 120ms;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: var(--app-shadow-hover);
+  }
+}
+
+.greeting-swatch {
+  height: 56px;
+}
+
+.greeting-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.greeting-card-name {
+  font-weight: 700;
+}
+
+.greeting-dot {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: -2px;
+}
+
+// The same colours as the email banners (GreetingTemplate.cs).
+.theme-NewYear {
+  background: linear-gradient(135deg, #0b132b 0%, #1c2f5c 60%, #3a2f6b 100%);
+}
+
+.theme-Festival {
+  background: linear-gradient(135deg, #7a1420 0%, #b5391c 60%, #d9731a 100%);
+}
+
+.theme-Nature {
+  background: linear-gradient(135deg, #1f5a2b 0%, #2e8b3c 70%, #5aa84a 100%);
+}
+
+.theme-Simple {
+  background: #dcebd9;
+}
+
+.greeting-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.greeting-preview {
+  padding: 20px;
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 720px;
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+    background: #f3f5f2;
+  }
+}
+
+.greeting-preview-subject {
+  margin: 0 0 10px;
+}
+
+.greeting-switches {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.greeting-send {
+  grid-column: 1 / -1;
+}
+
+.greeting-test {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    width: 300px;
+    max-width: 100%;
+  }
+}
+
+.greeting-recipients {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.greeting-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    text-align: left;
+    font-size: 0.8rem;
+  }
+
+  th,
+  td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  th:first-child,
+  td:first-child {
+    width: 48px;
+  }
+}
+
+.greeting-send-actions {
+  align-items: center;
+}
+
+@media (max-width: 1099.98px) {
+  .greeting-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Bold, italic, ... buttons above a greeting's message.
+.format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 4px;
+
+  .muted {
+    margin-left: 8px;
+  }
+}
+
+// ---- Phones: lists fit the screen, so nothing has to be dragged sideways -------------------
+@media (max-width: 599.98px) {
+  // iPhones zoom the page in when a field with text under 16px is tapped.
+  input.mat-mdc-input-element,
+  textarea.mat-mdc-input-element,
+  input.mat-mdc-chip-input,
+  input.mat-start-date,
+  input.mat-end-date {
+    font-size: 16px !important;
+  }
+
+  // All status filters stay in view, on two lines when needed.
+  .status-toggle.mat-button-toggle-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+    border-radius: 14px;
+
+    .mat-button-toggle {
+      flex: 1 1 auto;
+      box-shadow: 0 -1px 0 var(--app-border); // line between the two rows
+    }
+  }
+
+  .data-table {
+    td.mat-mdc-cell,
+    th.mat-mdc-header-cell {
+      padding: 10px 8px;
+    }
+
+    td.mat-mdc-cell {
+      overflow-wrap: anywhere;
+    }
+
+    // Buttons go below each other when there is no room beside each other.
+    .actions-cell.nowrap {
+      white-space: normal;
+    }
+  }
+
+  .expiry-days {
+    white-space: normal;
+  }
+
+  .greeting-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .who-table th,
+  .who-table td {
+    padding: 10px 4px;
+  }
+
+  .who-table thead th {
+    white-space: normal;
   }
 }

@@ -76,6 +76,8 @@ On the server: environment variable `Smtp__Password` (and `Smtp__Host` etc. if p
 
 `Security`: `Auto` (default), `StartTls` (port 587), `SslOnConnect` (port 465), or `None` for an internal relay. Gmail and Microsoft 365 need an **app password**, not the normal account password.
 
+`CheckCertificateRevocation` (default `true`): if sending fails with *"The revocation function was unable to check revocation because the revocation server was offline"*, the network cannot reach the certificate authority's revocation servers. Set it to `false` on that machine only, e.g. `dotnet user-secrets set "Smtp:CheckCertificateRevocation" "false"` (environment variable `Smtp__CheckCertificateRevocation` on a server). The connection is still encrypted and the certificate still validated; only the revocation lookup is skipped.
+
 ### Development: pickup folder (nothing is sent)
 
 `appsettings.Development.json` sets `"Smtp": { "PickupDirectory": "mail-pickup" }`. In development, every email is **saved as a `.eml` file** in `ClientExpiryReminder.API\mail-pickup\` instead of being delivered. Double-click a file to open it in Outlook or any mail app. The Settings page shows *"Not delivered (development)"* in this mode, and *Send test email* says so too.

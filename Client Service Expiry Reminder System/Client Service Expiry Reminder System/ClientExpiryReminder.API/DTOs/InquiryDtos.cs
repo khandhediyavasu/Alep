@@ -135,6 +135,9 @@ public class InquiryDto
     /// <summary>Null if the client has since been deleted.</summary>
     public string? ConvertedClientName { get; init; }
     public DateTime? ConvertedAt { get; init; }
+
+    /// <summary>When the thank-you letter was last emailed to the inquirer; null = never.</summary>
+    public DateTime? ThankYouEmailSentAt { get; init; }
     public DateTime CreatedAt { get; init; }
     public DateTime UpdatedAt { get; init; }
 }
