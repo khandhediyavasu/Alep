@@ -1679,3 +1679,15 @@ td .account-chip {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// Bold, italic, ... buttons above a greeting's message.
+.format-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 4px;
+
+  .muted {
+    margin-left: 8px;
+  }
+}

@@ -1,0 +1,90 @@
+<h2 mat-dialog-title>Import clients</h2>
+
+<mat-dialog-content>
+  <p class="muted intro">
+    Choose an Excel file (.xlsx) with the columns Name of company, Area, Mobile No, Mail ID, GPCB ID and the CTE, CCA or CGWA
+    valid upto date. Clients already in the system are skipped, never changed.
+  </p>
+
+  <div class="file-row">
+    <input #fileInput type="file" accept=".xlsx,.xlsm" hidden (change)="onFileChosen(fileInput)" />
+    <button mat-stroked-button type="button" [disabled]="busy() !== null" (click)="fileInput.click()">
+      <mat-icon>upload_file</mat-icon>
+      {{ file() ? 'Choose another file' : 'Choose file' }}
+    </button>
+    @if (file(); as chosen) {
+      <span class="file-name">{{ chosen.name }}</span>
+    }
+  </div>
+
+  <div aria-live="polite">
+    @if (error(); as message) {
+      <p class="import-error" role="alert">{{ message }}</p>
+    }
+
+    @if (busy() === 'checking') {
+      <div class="table-state">
+        <mat-spinner diameter="32" />
+        <p>Checking the file…</p>
+      </div>
+    }
+
+    @if (preview(); as result) {
+      <p class="summary">
+        <span><strong>{{ result.newCount }}</strong> to add</span>
+        <span><strong>{{ result.duplicateCount }}</strong> duplicate</span>
+        <span><strong>{{ result.invalidCount }}</strong> to fix</span>
+      </p>
+      @if (result.expiringSoonCount) {
+        <p class="note">
+          {{ result.expiringSoonCount }} of the new clients {{ result.expiringSoonCount === 1 ? 'has' : 'have' }} a service expiring
+          soon. If automatic reminders are on, they will be reminded from the next daily run.
+        </p>
+      }
+    }
+  </div>
+
+  @if (preview()) {
+    <div class="rows" tabindex="0" role="region" aria-label="Rows in the file">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Row</th>
+            <th scope="col">Client</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.rowNumber) {
+            <tr>
+              <td class="muted">{{ row.rowNumber }}</td>
+              <td>
+                {{ row.clientName || '(no name)' }}
+                <div class="muted small">{{ row.area }}</div>
+              </td>
+              <td>
+                <span class="outcome" [attr.data-outcome]="row.outcome">{{ outcomeLabels[row.outcome] }}</span>
+                @if (row.reason) {
+                  <div class="small">{{ row.reason }}</div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close [disabled]="busy() === 'importing'">Cancel</button>
+  <button mat-flat-button type="button" [disabled]="busy() !== null || !preview()?.newCount" (click)="importFile()">
+    @if (busy() === 'importing') {
+      Importing…
+    } @else if (preview()?.newCount; as count) {
+      Import {{ count }} {{ count === 1 ? 'client' : 'clients' }}
+    } @else {
+      Import
+    }
+  </button>
+</mat-dialog-actions>

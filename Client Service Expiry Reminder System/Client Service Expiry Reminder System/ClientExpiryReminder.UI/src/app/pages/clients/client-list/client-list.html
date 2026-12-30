@@ -1,4 +1,8 @@
 <app-page-header heading="Client Management" subtitle="Clients and the validity of their CTE, CCA, CGWA and other services.">
+  <button mat-stroked-button type="button" (click)="importClients()">
+    <mat-icon>upload_file</mat-icon>
+    Import
+  </button>
   <a mat-flat-button routerLink="/clients/new">
     <mat-icon>add</mat-icon>
     Add client

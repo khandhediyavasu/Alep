@@ -130,3 +130,28 @@ export interface ClientQuery {
   sortBy: ClientSortBy;
   sortDir: SortDirection;
 }
+
+/** New: not in the system yet. Duplicate and Invalid rows are skipped. */
+export type ClientImportOutcome = 'New' | 'Duplicate' | 'Invalid';
+
+export interface ClientImportRow {
+  /** Row number as shown in Excel. */
+  rowNumber: number;
+  clientName: string;
+  area: string;
+  outcome: ClientImportOutcome;
+  /** Why the row is skipped; null for new clients. */
+  reason: string | null;
+}
+
+/** Result of POST /api/clients/import. */
+export interface ClientImportResult {
+  /** True when nothing was saved. */
+  preview: boolean;
+  newCount: number;
+  duplicateCount: number;
+  invalidCount: number;
+  /** New clients with a service expiring soon: automatic reminders to them can start straight away. */
+  expiringSoonCount: number;
+  rows: ClientImportRow[];
+}

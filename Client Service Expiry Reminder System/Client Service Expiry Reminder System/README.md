@@ -72,6 +72,10 @@ npm --prefix ClientExpiryReminder.UI start
 
 Open http://localhost:4200. Details are in [Documentation/05-Phase4-Angular-UI.md](Documentation/05-Phase4-Angular-UI.md).
 
+## Importing clients from Excel
+
+**Clients → Import** reads an `.xlsx` file, shows what will happen to each row, and adds the new clients once you confirm. It needs the columns name, area, mobile, email and at least one of CTE / CCA / CGWA; GPCB ID is optional. A row is skipped as a duplicate when a client in the system (or an earlier row) has the same GPCB ID, the same email address, or the same name and area (unless both have different GPCB IDs). Existing clients are never changed.
+
 ## Reminders and email (Phase 5)
 
 The API sends reminders by itself every day at 09:00 India time (catching up if it was off), and failed ones are retried every 30 minutes. Recipients and timing are set on the **Settings** page; every notification is listed on **Notification History**.
@@ -80,7 +84,7 @@ In development, emails are **saved as `.eml` files** in `ClientExpiryReminder.AP
 
 ## Greetings (New Year and festivals)
 
-The **Greetings** page holds festival emails for active clients and open inquiries (not Lost or Converted): write the text (`{client}` and `{year}` are filled in), pick a design, check the preview, then send it by hand or turn on **Send automatically on this date**. Automatic greetings go out at the daily reminder time, skip anyone who got the same greeting in the last 60 days, and are never sent late. They do not depend on the reminder email switches in Settings. A New Year greeting is created on first start, with automatic sending off. Every email is listed on **Notification History**.
+The **Greetings** page holds festival emails for active clients and open inquiries (not Lost or Converted): write the text (`{client}` and `{year}` are filled in), format it with the buttons above the message (bold, italic, underline, strikethrough, lists), pick a design, check the preview, then send it by hand or turn on **Send automatically on this date**. Automatic greetings go out at the daily reminder time, skip anyone who got the same greeting in the last 60 days, and are never sent late. They do not depend on the reminder email switches in Settings. A New Year greeting is created on first start, with automatic sending off. Every email is listed on **Notification History**.
 
 ## Push notifications (Phase 6)
 
