@@ -11,7 +11,6 @@ import { finalize } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { COMPANY } from '../../core/company';
 import { AuthService } from '../../core/services/auth.service';
-import { InstallService } from '../../core/services/install.service';
 import { toApiError } from '../../core/utils/api-utils';
 import { PasswordField } from '../../shared/components/password-field';
 import { applyServerErrors } from '../../shared/server-errors';
@@ -79,15 +78,6 @@ import { emailValidator, requiredTrimmedValidator } from '../../shared/validator
           </button>
 
           <p class="muted small">No account, or forgot your password? Ask your super admin.</p>
-
-          @if (install.canInstall()) {
-            <button mat-stroked-button type="button" (click)="install.install()">
-              <mat-icon>install_mobile</mat-icon>
-              Install app
-            </button>
-          } @else if (install.needsIosSteps) {
-            <p class="muted small">To install the app, open this page in Safari, tap Share, then <b>Add to Home Screen</b>.</p>
-          }
         </form>
       </section>
     </main>
@@ -135,7 +125,6 @@ export class Login {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly install = inject(InstallService);
   protected readonly company = COMPANY;
   protected readonly appName = environment.appName;
   protected readonly submitting = signal(false);
