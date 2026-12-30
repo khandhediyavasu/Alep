@@ -6,8 +6,8 @@ namespace ClientExpiryReminder.API.Helpers;
 
 /// <summary>
 /// The thank-you letter emailed to a new inquirer: GPCB permission consultancy and the documents needed
-/// for a new application. The company header is added by <see cref="EmailLayout"/>; the letter ends with
-/// its own signature and address, so it is sent without the layout's footer.
+/// for a new application. The company header and the footer with the contact details are added by
+/// <see cref="EmailLayout"/>.
 /// </summary>
 public static class InquiryThankYouTemplate
 {
@@ -35,16 +35,6 @@ public static class InquiryThankYouTemplate
     private const string Note = "*Rent Agreement must be for a minimum period of 7 years.";
 
     private const string SignatureName = "Zalak Savaliya";
-    private static readonly string[] SignaturePhones = ["+91 95121 12179", "+91 95121 12104"];
-    private const string Firm = "ALEP MANAGEMENT LLP";
-    private const string Website = "www.alepmanagement.com";
-    private const string WebsiteUrl = "https://www.alepmanagement.com";
-    private static readonly string[] FirmAddress =
-    [
-        "1316, Fortune Business Hub, Nr. Science City, Science City Road,",
-        "Sola, Ahmedabad-380060, Gujarat | Mob-9512112179"
-    ];
-    private const string FirmEmail = "technical@alepmanagement.com";
 
     private const string Green = "#2e8b3c";
 
@@ -68,21 +58,13 @@ public static class InquiryThankYouTemplate
         sb.Append("\nNote: ").Append(Note).Append("\n\n");
         sb.Append("Upon receipt of the above documents, we will review them and share the further process, timeline, and our professional fees quotation with you.\n\n");
         sb.Append("Please feel free to contact us for any clarification. We look forward to working with you.\n\n");
-        sb.Append("Thanking You,\nWarm Regards,\n").Append(SignatureName).Append('\n');
-        foreach (var phone in SignaturePhones)
-            sb.Append(phone).Append('\n');
-        sb.Append('\n').Append(Firm).Append(" | ").Append(Website).Append('\n');
-        foreach (var line in FirmAddress)
-            sb.Append(line).Append('\n');
-        sb.Append(FirmEmail);
+        sb.Append("Thanking You,\nWarm Regards,\n").Append(SignatureName);
         return sb.ToString();
     }
 
     private static string Html(string? contactPerson)
     {
         var documents = string.Concat(Documents.Select(d => $"<li style=\"margin:0 0 4px\">{Encode(d)}</li>"));
-        var phones = string.Join("<br>", SignaturePhones.Select(Encode));
-        var address = string.Join("<br>", FirmAddress.Select(Encode));
 
         return $"""
             <p style="margin:0 0 14px">{Encode(Greeting(contactPerson))}</p>
@@ -94,8 +76,7 @@ public static class InquiryThankYouTemplate
             <p style="margin:0 0 14px"><b>Note:</b> <i>{Encode(Note)}</i></p>
             <p style="margin:0 0 14px">Upon receipt of the above documents, we will review them and share the further process, timeline, and our professional fees quotation with you.</p>
             <p style="margin:0 0 14px">Please feel free to contact us for any clarification. We look forward to working with you.</p>
-            <p style="margin:0 0 14px">Thanking You,<br>Warm Regards,<br><b>{Encode(SignatureName)}</b><br>{phones}</p>
-            <p style="margin:0;font-size:13px;color:#4b5563"><b>{Encode(Firm)}</b> | <a href="{WebsiteUrl}" style="color:{Green}">{Encode(Website)}</a><br>{address}<br><a href="mailto:{FirmEmail}" style="color:{Green}">{Encode(FirmEmail)}</a></p>
+            <p style="margin:0 0 14px">Thanking You,<br>Warm Regards,<br><b>{Encode(SignatureName)}</b></p>
             """;
     }
 
