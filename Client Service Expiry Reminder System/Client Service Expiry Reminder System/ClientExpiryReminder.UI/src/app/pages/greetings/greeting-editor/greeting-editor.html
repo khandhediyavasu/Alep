@@ -75,10 +75,34 @@
           }
         </mat-form-field>
 
+        <div class="span-2 format-bar" role="toolbar" aria-label="Message formatting">
+          @for (f of formats; track f.format) {
+            <button
+              mat-icon-button
+              type="button"
+              (mousedown)="$event.preventDefault()"
+              (click)="format(messageBox, f.format)"
+              [matTooltip]="f.shortcut ? f.label + ' (Ctrl+' + f.shortcut + ')' : f.label"
+              [attr.aria-label]="f.label"
+            >
+              <mat-icon>{{ f.icon }}</mat-icon>
+            </button>
+          }
+          <span class="muted small">Select text, then choose a style</span>
+        </div>
+
         <mat-form-field class="span-2">
           <mat-label>Message</mat-label>
-          <textarea matInput formControlName="message" rows="12" maxlength="4000" required></textarea>
-          <mat-hint>Leave an empty line between paragraphs</mat-hint>
+          <textarea
+            #messageBox
+            matInput
+            formControlName="message"
+            rows="12"
+            maxlength="4000"
+            required
+            (keydown)="onMessageKey($event, messageBox)"
+          ></textarea>
+          <mat-hint>Marks like **bold** show as formatting in the preview</mat-hint>
           <mat-hint align="end">{{ values().message?.length ?? 0 }} / 4000</mat-hint>
           @if (form.controls.message.invalid) {
             <mat-error>{{ errorFor('message') }}</mat-error>

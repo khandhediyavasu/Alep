@@ -17,7 +17,7 @@ public class Greeting : IHasCreatedAt, IHasUpdatedAt
     /// <summary>The large text in the coloured banner.</summary>
     public string Heading { get; set; } = string.Empty;
 
-    /// <summary>Plain text; a blank line starts a new paragraph.</summary>
+    /// <summary>Text with formatting marks such as **bold** (see GreetingFormatter); a blank line starts a new paragraph.</summary>
     public string Message { get; set; } = string.Empty;
 
     public GreetingTheme Theme { get; set; } = GreetingTheme.Festival;

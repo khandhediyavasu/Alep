@@ -84,7 +84,7 @@ In development, emails are **saved as `.eml` files** in `ClientExpiryReminder.AP
 
 ## Greetings (New Year and festivals)
 
-The **Greetings** page holds festival emails for active clients and open inquiries (not Lost or Converted): write the text (`{client}` and `{year}` are filled in), pick a design, check the preview, then send it by hand or turn on **Send automatically on this date**. Automatic greetings go out at the daily reminder time, skip anyone who got the same greeting in the last 60 days, and are never sent late. They do not depend on the reminder email switches in Settings. A New Year greeting is created on first start, with automatic sending off. Every email is listed on **Notification History**.
+The **Greetings** page holds festival emails for active clients and open inquiries (not Lost or Converted): write the text (`{client}` and `{year}` are filled in), format it with the buttons above the message (bold, italic, underline, strikethrough, lists), pick a design, check the preview, then send it by hand or turn on **Send automatically on this date**. Automatic greetings go out at the daily reminder time, skip anyone who got the same greeting in the last 60 days, and are never sent late. They do not depend on the reminder email switches in Settings. A New Year greeting is created on first start, with automatic sending off. Every email is listed on **Notification History**.
 
 ## Push notifications (Phase 6)
 

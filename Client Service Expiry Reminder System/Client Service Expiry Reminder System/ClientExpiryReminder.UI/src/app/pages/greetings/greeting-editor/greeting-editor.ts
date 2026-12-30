@@ -28,6 +28,7 @@ import { COMPANY } from '../../../core/company';
 import { ToastService } from '../../../core/services/toast.service';
 import { ApiErrorInfo, toApiError } from '../../../core/utils/api-utils';
 import { formatApiDate, fromApiDate, MAX_EXPIRY_DATE, MIN_EXPIRY_DATE, toApiDate } from '../../../core/utils/date-utils';
+import { TextFormat, toggleFormat } from '../../../core/utils/text-format';
 import { HasUnsavedChanges } from '../../../guards/unsaved-changes.guard';
 import {
   Greeting,
@@ -61,6 +62,18 @@ Thank you for your continued trust in us.
 
 Warm regards,
 ${COMPANY.name}`;
+
+/** Buttons above the message. */
+const FORMATS: readonly { format: TextFormat; label: string; icon: string; shortcut?: string }[] = [
+  { format: 'bold', label: 'Bold', icon: 'format_bold', shortcut: 'B' },
+  { format: 'italic', label: 'Italic', icon: 'format_italic', shortcut: 'I' },
+  { format: 'underline', label: 'Underline', icon: 'format_underlined', shortcut: 'U' },
+  { format: 'strike', label: 'Strikethrough', icon: 'strikethrough_s' },
+  { format: 'bullets', label: 'Bulleted list', icon: 'format_list_bulleted' },
+  { format: 'numbers', label: 'Numbered list', icon: 'format_list_numbered' },
+];
+
+const MESSAGE_MAX_LENGTH = 4000;
 
 /** Tells a client and an inquiry with the same id apart. */
 const keyOf = (r: GreetingRecipient): string => (r.clientId !== null ? `client-${r.clientId}` : `inquiry-${r.inquiryId}`);
@@ -104,6 +117,7 @@ export class GreetingEditor implements OnInit, HasUnsavedChanges {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly themes = GREETING_THEMES;
+  protected readonly formats = FORMATS;
   protected readonly keyOf = keyOf;
   protected readonly minDate = MIN_EXPIRY_DATE;
   protected readonly maxDate = MAX_EXPIRY_DATE;
@@ -114,7 +128,7 @@ export class GreetingEditor implements OnInit, HasUnsavedChanges {
     heading: new FormControl('', { nonNullable: true, validators: [requiredTrimmedValidator, Validators.maxLength(150)] }),
     message: new FormControl(DEFAULT_MESSAGE, {
       nonNullable: true,
-      validators: [requiredTrimmedValidator, Validators.maxLength(4000)],
+      validators: [requiredTrimmedValidator, Validators.maxLength(MESSAGE_MAX_LENGTH)],
     }),
     theme: new FormControl<GreetingTheme>('Festival', { nonNullable: true }),
     greetingDate: new FormControl<Date | null>(null),
@@ -215,6 +229,34 @@ export class GreetingEditor implements OnInit, HasUnsavedChanges {
     if (errors['matDatepickerParse']) return 'Enter the date as DD-MM-YYYY.';
     if (errors['matDatepickerMin'] || errors['matDatepickerMax']) return 'Date must be between 01-01-2000 and 31-12-2099.';
     return `${LABELS[field]} is not valid.`;
+  }
+
+  // ----- Formatting -----
+
+  protected onMessageKey(event: KeyboardEvent, box: HTMLTextAreaElement): void {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return;
+    const match = FORMATS.find((f) => f.shortcut === event.key.toUpperCase());
+    if (!match) return;
+    event.preventDefault();
+    this.format(box, match.format);
+  }
+
+  /** Turns a format on or off for the selected text of the message. */
+  protected format(box: HTMLTextAreaElement, format: TextFormat): void {
+    const edit = toggleFormat(box.value, box.selectionStart, box.selectionEnd, format);
+    if (box.value.length - (edit.to - edit.from) + edit.text.length > MESSAGE_MAX_LENGTH) {
+      this.toast.info(`The message is too long to add formatting (${MESSAGE_MAX_LENGTH} characters at most).`);
+      return;
+    }
+
+    box.focus();
+    box.setSelectionRange(edit.from, edit.to);
+    // execCommand is old, but the only way to change the text that keeps Ctrl+Z working.
+    if (!document.execCommand?.('insertText', false, edit.text)) {
+      box.setRangeText(edit.text);
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    box.setSelectionRange(edit.selectFrom, edit.selectTo);
   }
 
   // ----- Save / delete -----

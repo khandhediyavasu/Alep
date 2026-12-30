@@ -48,8 +48,11 @@ public static partial class GreetingTemplate
 
         var subject = Fill(greeting.Subject);
         var heading = Fill(greeting.Heading);
-        var message = Fill(greeting.Message).Replace("\r\n", "\n").Trim();
-        return new NotificationContent(subject, $"{heading}\n\n{message}", Html(greeting.Theme, heading, message));
+        var message = greeting.Message.Replace("\r\n", "\n").Trim();
+        return new NotificationContent(
+            subject,
+            $"{heading}\n\n{GreetingFormatter.ToPlainText(message, Fill)}",
+            Html(greeting.Theme, heading, GreetingFormatter.ToHtml(message, Fill)));
     }
 
     /// <summary>Placeholders that would reach clients as they are, e.g. "{name}".</summary>
@@ -60,11 +63,9 @@ public static partial class GreetingTemplate
             .Distinct()
             .ToList();
 
-    private static string Html(GreetingTheme theme, string heading, string message)
+    private static string Html(GreetingTheme theme, string heading, string messageHtml)
     {
         var look = LookOf(theme);
-        var paragraphs = string.Concat(BlankLines().Split(message)
-            .Select(p => $"""<p style="margin:0 0 14px">{Encode(p).Replace("\n", "<br>")}</p>"""));
 
         // The solid background colour is for email apps that ignore gradients (Outlook on Windows).
         return $"""
@@ -75,7 +76,7 @@ public static partial class GreetingTemplate
                 </td>
               </tr>
             </table>
-            {paragraphs}
+            {messageHtml}
             """;
     }
 
@@ -91,7 +92,4 @@ public static partial class GreetingTemplate
 
     [GeneratedRegex(@"\{[^{}\r\n]*\}")]
     private static partial Regex Placeholder();
-
-    [GeneratedRegex(@"\n\s*\n")]
-    private static partial Regex BlankLines();
 }
