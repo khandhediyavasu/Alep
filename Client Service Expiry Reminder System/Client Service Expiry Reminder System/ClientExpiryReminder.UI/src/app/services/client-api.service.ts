@@ -1,11 +1,11 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { silentRequest } from '../core/http/http-context';
+import { silentRequest, SKIP_ERROR_TOAST } from '../core/http/http-context';
 import { toHttpParams, unwrapData } from '../core/utils/api-utils';
 import { ApiResponse, PagedResult } from '../models/api.models';
-import { Client, ClientQuery, ClientSaveRequest } from '../models/client.models';
+import { Client, ClientImportResult, ClientQuery, ClientSaveRequest } from '../models/client.models';
 import { NotificationLog } from '../models/notification.models';
 
 /** /api/clients */
@@ -34,6 +34,21 @@ export class ClientApiService {
   /** Returns the created client and the API's confirmation message. */
   createClient(request: ClientSaveRequest): Observable<ApiResponse<Client>> {
     return this.http.post<ApiResponse<Client>>(this.baseUrl, request);
+  }
+
+  /**
+   * Adds the clients of an Excel file that are not in the system yet. With `preview` nothing is saved: the
+   * result says what would happen to each row. No error toast: the import dialog shows the error itself.
+   */
+  importClients(file: File, preview: boolean): Observable<ClientImportResult> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http
+      .post<ApiResponse<ClientImportResult>>(`${this.baseUrl}/import`, body, {
+        params: { preview },
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      })
+      .pipe(map(unwrapData));
   }
 
   updateClient(id: number, request: ClientSaveRequest): Observable<ApiResponse<Client>> {

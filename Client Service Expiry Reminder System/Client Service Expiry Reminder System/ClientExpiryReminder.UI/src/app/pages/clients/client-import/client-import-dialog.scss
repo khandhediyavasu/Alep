@@ -1,0 +1,80 @@
+.intro {
+  margin: 0 0 16px;
+}
+
+.file-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.file-name {
+  overflow-wrap: anywhere;
+}
+
+.import-error {
+  margin: 16px 0 0;
+  color: var(--status-expired-fg);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 16px 0 8px;
+}
+
+.note {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--status-soon-bg);
+  color: var(--status-soon-fg);
+}
+
+.rows {
+  max-height: 40vh;
+  overflow: auto;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    background: var(--app-surface);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}
+
+.outcome {
+  font-weight: 600;
+
+  &[data-outcome='New'] {
+    color: var(--status-active-fg);
+  }
+
+  &[data-outcome='Duplicate'] {
+    color: var(--app-muted);
+  }
+
+  &[data-outcome='Invalid'] {
+    color: var(--status-expired-fg);
+  }
+}

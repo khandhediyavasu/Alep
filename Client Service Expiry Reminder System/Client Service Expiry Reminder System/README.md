@@ -72,6 +72,10 @@ npm --prefix ClientExpiryReminder.UI start
 
 Open http://localhost:4200. Details are in [Documentation/05-Phase4-Angular-UI.md](Documentation/05-Phase4-Angular-UI.md).
 
+## Importing clients from Excel
+
+**Clients → Import** reads an `.xlsx` file, shows what will happen to each row, and adds the new clients once you confirm. It needs the columns name, area, mobile, email and at least one of CTE / CCA / CGWA; GPCB ID is optional. A row is skipped as a duplicate when a client in the system (or an earlier row) has the same GPCB ID, the same email address, or the same name and area (unless both have different GPCB IDs). Existing clients are never changed.
+
 ## Reminders and email (Phase 5)
 
 The API sends reminders by itself every day at 09:00 India time (catching up if it was off), and failed ones are retried every 30 minutes. Recipients and timing are set on the **Settings** page; every notification is listed on **Notification History**.

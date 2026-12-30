@@ -75,6 +75,7 @@ public static class ServiceCollectionExtensions
         // Services
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IClientService, ClientService>();
+        services.AddScoped<IClientImportService, ClientImportService>();
         services.AddScoped<IInquiryService, InquiryService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IReportExportService, ReportExportService>();
