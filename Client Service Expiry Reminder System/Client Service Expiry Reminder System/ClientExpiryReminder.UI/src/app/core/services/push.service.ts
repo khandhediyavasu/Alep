@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { Device, DevicePlatform, PushConfig } from '../../models/device.models';
 import { DeviceApiService } from '../../services/device-api.service';
 import { toApiError } from '../utils/api-utils';
+import { isIos, isStandalone } from '../utils/platform';
 import { ToastService } from './toast.service';
 
 /**
@@ -319,14 +320,6 @@ async function waitUntilActive(registration: ServiceWorkerRegistration): Promise
       }
     });
   });
-}
-
-function isIos(): boolean {
-  return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes('Macintosh') && navigator.maxTouchPoints > 1);
-}
-
-function isStandalone(): boolean {
-  return matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 }
 
 /** Platform and a readable name such as "Chrome on Windows". */

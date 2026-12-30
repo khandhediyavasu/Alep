@@ -65,6 +65,12 @@
           <mat-icon>key</mat-icon>
           <span>Change password</span>
         </button>
+        @if (install.canInstall()) {
+          <button mat-menu-item type="button" (click)="install.install()">
+            <mat-icon>install_mobile</mat-icon>
+            <span>Install app</span>
+          </button>
+        }
         <button mat-menu-item type="button" (click)="signOut()">
           <mat-icon>logout</mat-icon>
           <span>Sign out</span>

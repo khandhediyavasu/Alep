@@ -139,7 +139,15 @@ server {
     }
 
     # Files that must never be cached, or PWA / push updates never reach users.
-    location ~ ^/(index\.html|ngsw\.json|ngsw-worker\.js|safety-worker\.js|worker-basic\.min\.js|firebase-messaging-sw\.js|manifest\.webmanifest)$ {
+    location ~ ^/(index\.html|ngsw\.json|ngsw-worker\.js|safety-worker\.js|worker-basic\.min\.js|firebase-messaging-sw\.js)$ {
+        add_header Cache-Control "no-cache" always;
+        include /etc/nginx/snippets/security-headers.conf;
+        try_files $uri =404;
+    }
+
+    # nginx does not know this extension and would send a generic download type.
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
         add_header Cache-Control "no-cache" always;
         include /etc/nginx/snippets/security-headers.conf;
         try_files $uri =404;

@@ -10,6 +10,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { COMPANY, COMPANY_ADDRESS } from '../../core/company';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../../core/services/auth.service';
+import { InstallService } from '../../core/services/install.service';
 import { LoadingService } from '../../core/services/loading.service';
 import { PushService } from '../../core/services/push.service';
 import { ViewportService } from '../../core/services/viewport.service';
@@ -46,6 +47,7 @@ export class Shell {
   private readonly passwords = inject(PasswordDialogService);
   protected readonly viewport = inject(ViewportService);
   protected readonly loading = inject(LoadingService);
+  protected readonly install = inject(InstallService);
   protected readonly appName = environment.appName;
   protected readonly company = COMPANY;
   protected readonly companyAddress = COMPANY_ADDRESS;

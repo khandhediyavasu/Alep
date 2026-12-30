@@ -17,6 +17,7 @@ import { enIN } from 'date-fns/locale';
 import { routes } from './app.routes';
 import { AppTitleStrategy } from './core/app-title.strategy';
 import { authInterceptor, errorInterceptor, loadingInterceptor } from './core/http/interceptors';
+import { provideInstallPrompt } from './core/services/install.service';
 import { DMY_DATE_FORMATS } from './shared/date-formats';
 
 export const appConfig: ApplicationConfig = {
@@ -43,6 +44,7 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
+    provideInstallPrompt(),
 
     // Material Symbols (loaded in index.html) instead of the legacy Material Icons font.
     provideAppInitializer(() => {
