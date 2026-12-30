@@ -83,6 +83,7 @@ body {
 
 body {
   margin: 0;
+  overscroll-behavior: none;
   font-family: Inter, 'Segoe UI', Arial, sans-serif;
   background: var(--app-background);
   color: #1f2033;
@@ -1689,5 +1690,62 @@ td .account-chip {
 
   .muted {
     margin-left: 8px;
+  }
+}
+
+// ---- Phones: lists fit the screen, so nothing has to be dragged sideways -------------------
+@media (max-width: 599.98px) {
+  // iPhones zoom the page in when a field with text under 16px is tapped.
+  input.mat-mdc-input-element,
+  textarea.mat-mdc-input-element,
+  input.mat-mdc-chip-input,
+  input.mat-start-date,
+  input.mat-end-date {
+    font-size: 16px !important;
+  }
+
+  // All status filters stay in view, on two lines when needed.
+  .status-toggle.mat-button-toggle-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+    border-radius: 14px;
+
+    .mat-button-toggle {
+      flex: 1 1 auto;
+      box-shadow: 0 -1px 0 var(--app-border); // line between the two rows
+    }
+  }
+
+  .data-table {
+    td.mat-mdc-cell,
+    th.mat-mdc-header-cell {
+      padding: 10px 8px;
+    }
+
+    td.mat-mdc-cell {
+      overflow-wrap: anywhere;
+    }
+
+    // Buttons go below each other when there is no room beside each other.
+    .actions-cell.nowrap {
+      white-space: normal;
+    }
+  }
+
+  .expiry-days {
+    white-space: normal;
+  }
+
+  .greeting-table td {
+    overflow-wrap: anywhere;
+  }
+
+  .who-table th,
+  .who-table td {
+    padding: 10px 4px;
+  }
+
+  .who-table thead th {
+    white-space: normal;
   }
 }

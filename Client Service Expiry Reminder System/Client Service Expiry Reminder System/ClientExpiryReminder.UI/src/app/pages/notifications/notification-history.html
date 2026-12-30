@@ -131,6 +131,7 @@
             <span class="service-chip inline-chip" [matTooltip]="serviceName(row.serviceType)">{{ row.serviceType }}</span>
           }
           @if (viewport.isPhone()) {
+            <div class="muted small">{{ row.createdAt | timestamp }}</div>
             @if (row.reminderDays !== null) {
               <div class="muted small">{{ describeInterval(row.reminderDays) }}</div>
             }
@@ -188,28 +189,16 @@
               {{ row.errorMessage }}
             </div>
           }
+          @if (viewport.isPhone()) {
+            <ng-container [ngTemplateOutlet]="retryButton" [ngTemplateOutletContext]="{ $implicit: row }" />
+          }
         </td>
       </ng-container>
 
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef><span class="cdk-visually-hidden">Actions</span></th>
         <td mat-cell *matCellDef="let row" class="actions-cell">
-          @if (row.canRetry) {
-            <button
-              mat-stroked-button
-              type="button"
-              (click)="retry(row)"
-              [disabled]="retrying() !== null"
-              [attr.aria-label]="'Retry notification to ' + (row.clientName ?? 'client')"
-            >
-              @if (retrying() === row.id) {
-                <mat-spinner diameter="16" class="button-spinner" />
-              } @else {
-                <mat-icon>replay</mat-icon>
-              }
-              Retry
-            </button>
-          }
+          <ng-container [ngTemplateOutlet]="retryButton" [ngTemplateOutletContext]="{ $implicit: row }" />
         </td>
       </ng-container>
 
@@ -239,6 +228,25 @@
       </tr>
     </table>
   </div>
+
+  <ng-template #retryButton let-row>
+      @if (row.canRetry) {
+        <button
+          mat-stroked-button
+          type="button"
+          (click)="retry(row)"
+          [disabled]="retrying() !== null"
+          [attr.aria-label]="'Retry notification to ' + (row.clientName ?? 'client')"
+        >
+          @if (retrying() === row.id) {
+            <mat-spinner diameter="16" class="button-spinner" />
+          } @else {
+            <mat-icon>replay</mat-icon>
+          }
+          Retry
+        </button>
+      }
+  </ng-template>
 
   <mat-paginator
     [length]="total()"
