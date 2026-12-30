@@ -1178,3 +1178,29 @@ END;
 COMMIT;
 GO
 
+BEGIN TRANSACTION;
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261230170000_AddAppSecrets'
+)
+BEGIN
+    CREATE TABLE [AppSecrets] (
+        [Name] varchar(100) NOT NULL,
+        [Value] varchar(500) NOT NULL,
+        [CreatedAt] datetime2(0) NOT NULL DEFAULT (SYSUTCDATETIME()),
+        CONSTRAINT [PK_AppSecrets] PRIMARY KEY ([Name])
+    );
+END;
+
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261230170000_AddAppSecrets'
+)
+BEGIN
+    INSERT INTO [__EFMigrationsHistory] ([MigrationId], [ProductVersion])
+    VALUES (N'20261230170000_AddAppSecrets', N'10.0.16');
+END;
+
+COMMIT;
+GO
+

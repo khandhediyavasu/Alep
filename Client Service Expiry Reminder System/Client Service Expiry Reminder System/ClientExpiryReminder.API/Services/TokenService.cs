@@ -16,33 +16,18 @@ public interface ITokenService
     TokenValidationParameters ValidationParameters { get; }
 }
 
-/// <summary>Singleton: the signing key lives as long as the process.</summary>
+/// <summary>Singleton: the signing key is read once.</summary>
 public class TokenService : ITokenService
 {
     private readonly JwtOptions _options;
     private readonly TimeProvider _time;
     private readonly SymmetricSecurityKey _key;
 
-    public TokenService(IOptions<JwtOptions> options, TimeProvider time, ILogger<TokenService> logger)
+    public TokenService(IOptions<JwtOptions> options, SigningKey signingKey, TimeProvider time)
     {
         _options = options.Value;
         _time = time;
-
-        byte[] key;
-        if (string.IsNullOrWhiteSpace(_options.Key))
-        {
-            key = RandomNumberGenerator.GetBytes(64);
-            logger.LogWarning(
-                "Jwt:Key is not set: using a random key, so everyone must sign in again whenever the API restarts. " +
-                "Set the environment variable Jwt__Key (or User Secrets in development) to a random value of at least {Bytes} bytes.",
-                JwtOptions.MinKeyBytes);
-        }
-        else
-        {
-            key = Encoding.UTF8.GetBytes(_options.Key.Trim());
-        }
-
-        _key = new SymmetricSecurityKey(key);
+        _key = new SymmetricSecurityKey(signingKey.Value);
         ValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = _options.Issuer,

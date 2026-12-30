@@ -14,7 +14,7 @@ using System.Security.Claims;
 
 namespace ClientExpiryReminder.Tests.Services;
 
-/// <summary>Seeding the super admin, signing in, and managing users, over the EF Core in-memory provider.</summary>
+/// <summary>Creating the super admin, signing in, and managing users, over the EF Core in-memory provider.</summary>
 public class AuthServiceTests : IDisposable
 {
     private const string AdminEmail = "owner@example.com";
@@ -24,7 +24,7 @@ public class AuthServiceTests : IDisposable
     private readonly PasswordHasher<User> _hasher = new();
     private readonly FixedClock _clock = new(new DateOnly(2026, 12, 30));
     private readonly TokenService _tokens = new(
-        Options.Create(new JwtOptions { Key = new string('k', 40) }), TimeProvider.System, NullLogger<TokenService>.Instance);
+        Options.Create(new JwtOptions()), new SigningKey(new byte[64]), TimeProvider.System);
     private readonly AuthService _auth;
     private readonly UserService _users;
 
@@ -37,10 +37,14 @@ public class AuthServiceTests : IDisposable
 
     public void Dispose() => _db.Dispose();
 
-    private Task SeedAsync(string? email = AdminEmail, string? password = AdminPassword) =>
-        new DbSeeder(_db, _clock, Options.Create(new DatabaseOptions()),
-            Options.Create(new SeedOptions { AdminEmail = email, AdminPassword = password }),
-            _hasher, NullLogger<DbSeeder>.Instance).SeedAsync();
+    private Task SeedReferenceDataAsync() =>
+        new DbSeeder(_db, _clock, Options.Create(new DatabaseOptions()), NullLogger<DbSeeder>.Instance).SeedAsync();
+
+    private async Task SeedAsync()
+    {
+        await SeedReferenceDataAsync();
+        await _users.SetSuperAdminAsync(AdminEmail, AdminPassword);
+    }
 
     private Task<LoginResultDto> LoginAsync(string email, string password) =>
         _auth.LoginAsync(new LoginRequest { Email = email, Password = password });
@@ -65,10 +69,11 @@ public class AuthServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Seed_creates_one_super_admin_who_can_sign_in()
+    public async Task Command_creates_a_super_admin_who_can_sign_in()
     {
-        await SeedAsync(" Owner@Example.com ");
-        await SeedAsync("someone.else@example.com", "another-password");
+        await SeedReferenceDataAsync();
+        Assert.Empty(await _db.Users.ToListAsync());
+        Assert.True(await _users.SetSuperAdminAsync(" Owner@Example.com ", AdminPassword));
 
         var user = Assert.Single(await _db.Users.ToListAsync());
         Assert.NotEqual(AdminPassword, user.PasswordHash);
@@ -82,15 +87,43 @@ public class AuthServiceTests : IDisposable
         Assert.Equal(user.Id, principal.GetUserId());
     }
 
+    [Fact]
+    public async Task Command_gives_an_existing_user_a_new_password_and_full_access()
+    {
+        await SeedAsync();
+        var staff = await _users.CreateUserAsync(NewUser());
+        await _users.UpdateUserAsync(staff.Id, Update(staff, isActive: false), currentUserId: 0);
+
+        Assert.False(await _users.SetSuperAdminAsync("STAFF@example.com", "brand-new-password"));
+
+        Assert.Equal(2, await _db.Users.CountAsync());
+        var login = await LoginAsync(staff.Email, "brand-new-password");
+        Assert.Equal(Role.SuperAdmin, login.User.Role);
+        Assert.Equal("Staff Member", login.User.FullName);
+        await Assert.ThrowsAsync<UnauthorizedException>(() => LoginAsync(staff.Email, "staff-password"));
+    }
+
     [Theory]
-    [InlineData(null, null)]
+    [InlineData("", AdminPassword)]
+    [InlineData("not-an-email", AdminPassword)]
     [InlineData(AdminEmail, "")]
     [InlineData(AdminEmail, "short")]
-    [InlineData("not-an-email", AdminPassword)]
-    public async Task Seed_skips_the_super_admin_when_its_settings_are_missing_or_bad(string? email, string? password)
+    public async Task Command_refuses_a_bad_email_or_password(string email, string password)
     {
-        await SeedAsync(email, password);
+        await SeedReferenceDataAsync();
+        await Assert.ThrowsAsync<BusinessValidationException>(() => _users.SetSuperAdminAsync(email, password));
         Assert.Empty(await _db.Users.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Seed_creates_the_sign_in_key_once()
+    {
+        await SeedReferenceDataAsync();
+        var key = Assert.Single(await _db.AppSecrets.AsNoTracking().ToListAsync());
+        Assert.Equal(64, Convert.FromBase64String(key.Value).Length);
+
+        await SeedReferenceDataAsync();
+        Assert.Equal(key.Value, Assert.Single(await _db.AppSecrets.AsNoTracking().ToListAsync()).Value);
     }
 
     [Fact]

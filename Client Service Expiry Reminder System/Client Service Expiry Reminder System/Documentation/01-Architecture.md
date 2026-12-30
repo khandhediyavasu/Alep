@@ -140,13 +140,13 @@ ClientExpiryReminder.API/
 | Setting | Location | Example key |
 |---|---|---|
 | SQL connection string | `appsettings.{Env}.json` (dev) / environment variable (prod) | `ConnectionStrings__DefaultConnection` |
-| JWT signing key (≥ 32 random bytes) | **User Secrets** (dev) / environment variable (prod) | `Jwt__Key` |
+| JWT signing key (64 random bytes) | `AppSecrets` **table**, created by the API at first start; never returned by the API | `Jwt.SigningKey` |
 | JWT issuer, audience, lifetime | `appsettings.json` | `Jwt:Issuer`, `Jwt:ExpiryMinutes` (default 480) |
 | Firebase service-account JSON | File **outside** web root; path in environment variable (or the JSON in User Secrets) | `Firebase__CredentialsPath` / `Firebase:CredentialsJson` |
 | Firebase web config (public) | API configuration, served to the browser by `GET /api/devices/push-config` (Phase 6: no UI rebuild per environment) | `Firebase:Web:ApiKey`, `ProjectId`, `MessagingSenderId`, `AppId`, `VapidKey` |
 | SMTP host/port/user | `appsettings.json` | `Smtp:Host` |
 | SMTP password | User Secrets / environment variable | `Smtp__Password` |
-| First super admin | User Secrets / environment variable, used **only** while there is no super admin | `Seed__AdminEmail`, `Seed__AdminPassword` |
+| Super admin | `Users` **table**, set with a command on the server | `dotnet ClientExpiryReminder.API.dll super-admin` |
 | Business time zone (defines "today") | `appsettings.json` | `App:TimeZone` = `Asia/Kolkata` |
 | Business settings (intervals, run time, recipients) | `ApplicationSettings` **table**, editable from the Settings page | `Reminder.IntervalDays` |
 
@@ -327,7 +327,7 @@ sequenceDiagram
 - **Future roles:** the `Roles` table plus role claims plus named policies (`CanManageClients`, `CanManageSettings`, …). Adding another role means inserting a row and mapping it to policies, with no schema change.
 - **Logout:** the Angular app discards the token and redirects to `/login`. A copied token stays usable until it expires (8 hours) or the user's password changes; there is no server-side revocation list.
 - Login is **rate-limited** (5 attempts/minute per IP) with the built-in ASP.NET Core rate limiter.
-- The first super admin is created at start-up from `Seed__AdminEmail` / `Seed__AdminPassword` **only while there is no super admin**, so no password is ever hardcoded.
+- The first super admin is created with the `super-admin` command, which asks for an email address and password on the server, so no password is ever hardcoded or kept in a file. For an existing address it sets the password, the role and turns sign-in on.
 
 ---
 

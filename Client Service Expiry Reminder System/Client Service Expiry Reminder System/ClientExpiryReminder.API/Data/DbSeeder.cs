@@ -1,15 +1,15 @@
+using System.Security.Cryptography;
 using ClientExpiryReminder.API.Helpers;
 using ClientExpiryReminder.API.Models;
 using ClientExpiryReminder.API.DTOs;
 using ClientExpiryReminder.API.Services;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 
 namespace ClientExpiryReminder.API.Data;
 
 /// <summary>
-/// Inserts reference data that the application needs (roles, settings, the first super admin) and,
+/// Inserts reference data that the application needs (roles, settings, the sign-in key) and,
 /// optionally, sample clients for testing. Safe to run on every start-up: it only inserts what is missing
 /// and never overwrites values an admin has changed.
 /// </summary>
@@ -17,14 +17,13 @@ public class DbSeeder(
     AppDbContext db,
     IClock clock,
     IOptions<DatabaseOptions> options,
-    IOptions<SeedOptions> seedOptions,
-    IPasswordHasher<User> passwordHasher,
     ILogger<DbSeeder> logger)
 {
     public async Task SeedAsync(CancellationToken cancellationToken = default)
     {
         await SeedRolesAsync(cancellationToken);
-        await SeedSuperAdminAsync(cancellationToken);
+        await SeedSigningKeyAsync(cancellationToken);
+        await WarnIfNoSuperAdminAsync(cancellationToken);
         await SeedSettingsAsync(cancellationToken);
         await SeedGreetingsAsync(cancellationToken);
 
@@ -49,49 +48,27 @@ public class DbSeeder(
         logger.LogInformation("Seeded role(s): {Roles}", string.Join(", ", missing.Select(r => r.Name)));
     }
 
-    /// <summary>
-    /// Creates the first super admin from <c>Seed:AdminEmail</c> / <c>Seed:AdminPassword</c>, only while there is
-    /// none. Later changes to those values do nothing, so the password can safely be changed in the app.
-    /// </summary>
-    private async Task SeedSuperAdminAsync(CancellationToken ct)
+    /// <summary>One random key per database, so sign-ins survive restarts and deployments.</summary>
+    private async Task SeedSigningKeyAsync(CancellationToken ct)
     {
-        if (await db.Users.AnyAsync(u => u.Role!.Name == Role.SuperAdmin, ct))
+        if (await db.AppSecrets.AnyAsync(s => s.Name == AppSecret.SigningKey, ct))
             return;
 
-        var seed = seedOptions.Value;
-        if (string.IsNullOrWhiteSpace(seed.AdminEmail) || string.IsNullOrWhiteSpace(seed.AdminPassword))
+        db.AppSecrets.Add(new AppSecret
         {
-            logger.LogWarning(
-                "There is no super admin, so nobody can sign in. Set Seed__AdminEmail and Seed__AdminPassword " +
-                "(or User Secrets in development) and restart the API.");
-            return;
-        }
-
-        var email = AuthService.NormalizeEmail(seed.AdminEmail);
-        if (!ValidationRules.IsEmail(email) || seed.AdminPassword.Length is < PasswordRules.MinLength or > PasswordRules.MaxLength)
-        {
-            logger.LogError(
-                "The first super admin was not created: Seed:AdminEmail must be an email address and Seed:AdminPassword {Min} to {Max} characters.",
-                PasswordRules.MinLength, PasswordRules.MaxLength);
-            return;
-        }
-
-        if (await db.Users.AnyAsync(u => u.Email == email, ct))
-        {
-            logger.LogError("The first super admin was not created: Seed:AdminEmail already belongs to another user.");
-            return;
-        }
-
-        var admin = new User
-        {
-            FullName = seed.AdminName,
-            Email = email,
-            Role = await db.Roles.FirstAsync(r => r.Name == Role.SuperAdmin, ct)
-        };
-        admin.PasswordHash = passwordHasher.HashPassword(admin, seed.AdminPassword);
-        db.Users.Add(admin);
+            Name = AppSecret.SigningKey,
+            Value = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64))
+        });
         await db.SaveChangesAsync(ct);
-        logger.LogInformation("Created the first super admin (user {UserId})", admin.Id);
+        logger.LogInformation("Created the key that signs sign-ins");
+    }
+
+    private async Task WarnIfNoSuperAdminAsync(CancellationToken ct)
+    {
+        if (!await db.Users.AnyAsync(u => u.IsActive && u.Role!.Name == Role.SuperAdmin, ct))
+            logger.LogWarning(
+                "There is no super admin, so nobody can manage users. Create one with: dotnet ClientExpiryReminder.API.dll {Command}",
+                SuperAdminCommand.Name);
     }
 
     private async Task SeedSettingsAsync(CancellationToken ct)

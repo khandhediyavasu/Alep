@@ -20,6 +20,19 @@ public class ApplicationSettingConfiguration : IEntityTypeConfiguration<Applicat
     }
 }
 
+public class AppSecretConfiguration : IEntityTypeConfiguration<AppSecret>
+{
+    public void Configure(EntityTypeBuilder<AppSecret> builder)
+    {
+        builder.ToTable("AppSecrets");
+        builder.HasKey(s => s.Name).HasName("PK_AppSecrets");
+
+        builder.Property(s => s.Name).HasMaxLength(100).IsUnicode(false);
+        builder.Property(s => s.Value).HasMaxLength(500).IsUnicode(false).IsRequired();
+        builder.Property(s => s.CreatedAt).HasDefaultValueSql("SYSUTCDATETIME()");
+    }
+}
+
 /// <summary>
 /// Maps the keyless, read-only view <c>vw_ClientServices</c>. EF does not create views,
 /// so the view's SQL lives in the InitialCreate migration.

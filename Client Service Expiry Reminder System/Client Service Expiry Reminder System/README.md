@@ -64,16 +64,19 @@ Set the connection string once with `dotnet user-secrets`. The first run creates
 
 ## Sign-in and users (Phase 8)
 
-Everyone signs in. Set the first **super admin** once, before starting the API (it is created only while there is none):
+Everyone signs in. Create the first **super admin** with this command, which asks for an email address and password:
 
 ```powershell
-dotnet user-secrets set "Seed:AdminEmail" "you@example.com" --project ClientExpiryReminder.API
-```
-```powershell
-dotnet user-secrets set "Seed:AdminPassword" "choose-a-password" --project ClientExpiryReminder.API
+dotnet run --project ClientExpiryReminder.API --launch-profile http -- super-admin
 ```
 
-The super admin adds everyone else on the **Users** page. On the server, set `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` and `JWT_KEY` in `.env` (see `.env.example`).
+On the server:
+
+```bash
+docker compose exec api dotnet ClientExpiryReminder.API.dll super-admin
+```
+
+Run it again with the same email address to set a forgotten password. The super admin adds everyone else on the **Users** page. Users and the key that signs sign-ins are in the database, so `.env` needs no sign-in settings.
 
 ## Run the UI (Phase 4)
 

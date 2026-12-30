@@ -1,5 +1,4 @@
 using System.Reflection;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ClientExpiryReminder.API.BackgroundJobs;
@@ -38,11 +37,8 @@ public static class ServiceCollectionExtensions
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
         services.Configure<CompanyOptions>(configuration.GetSection(CompanyOptions.SectionName));
         services.Configure<FirebaseOptions>(configuration.GetSection(FirebaseOptions.SectionName));
-        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
         services.AddOptions<JwtOptions>()
             .Bind(configuration.GetSection(JwtOptions.SectionName))
-            .Validate(o => string.IsNullOrWhiteSpace(o.Key) || Encoding.UTF8.GetByteCount(o.Key.Trim()) >= JwtOptions.MinKeyBytes,
-                $"Jwt:Key must be at least {JwtOptions.MinKeyBytes} characters of random text.")
             .Validate(o => o.ExpiryMinutes > 0, "Jwt:ExpiryMinutes must be greater than 0.")
             .ValidateOnStart();
         return services;
@@ -115,11 +111,22 @@ public static class ServiceCollectionExtensions
 
         // Sign-in and users (Phase 8)
         services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+        services.AddSingleton(LoadSigningKey);
         services.AddSingleton<ITokenService, TokenService>();
         services.AddScoped<IAuthService, AuthService>();
         services.AddScoped<IUserService, UserService>();
 
         return services;
+    }
+
+    /// <summary>Created by the seeder at start-up, before the first request needs it.</summary>
+    private static SigningKey LoadSigningKey(IServiceProvider services)
+    {
+        using var scope = services.CreateScope();
+        var value = scope.ServiceProvider.GetRequiredService<AppDbContext>().AppSecrets
+                        .Where(s => s.Name == AppSecret.SigningKey).Select(s => s.Value).FirstOrDefault()
+                    ?? throw new InvalidOperationException("The sign-in key is missing from AppSecrets. Restart the API to create it.");
+        return new SigningKey(Convert.FromBase64String(value));
     }
 
     /// <summary>

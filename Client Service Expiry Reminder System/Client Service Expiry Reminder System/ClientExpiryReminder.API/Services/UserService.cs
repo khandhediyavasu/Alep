@@ -19,6 +19,12 @@ public interface IUserService
 
     /// <summary>Sets a new password and ends the user's sign-ins.</summary>
     Task ResetPasswordAsync(int id, ResetPasswordRequest request, int currentUserId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// For the server's command line (<see cref="SuperAdminCommand"/>): creates this super admin, or gives an existing
+    /// user this password, the super admin role and a working sign-in. Returns true when the user is new.
+    /// </summary>
+    Task<bool> SetSuperAdminAsync(string email, string password, CancellationToken cancellationToken = default);
 }
 
 public class UserService(
@@ -78,6 +84,28 @@ public class UserService(
         user.PasswordHash = passwordHasher.HashPassword(user, request.NewPassword);
         await users.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Password of user {UserId} was reset", id);
+    }
+
+    public async Task<bool> SetSuperAdminAsync(string email, string password, CancellationToken cancellationToken = default)
+    {
+        email = AuthService.NormalizeEmail(email);
+        if (!ValidationRules.IsEmail(email) || email.Length > 256)
+            throw BusinessValidationException.ForField("email", "Enter a valid email address.");
+        if (password.Length is < PasswordRules.MinLength or > PasswordRules.MaxLength)
+            throw BusinessValidationException.ForField("password", PasswordRules.WrongLength);
+
+        var user = await users.Query().AsTracking().FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
+        var isNew = user is null;
+        user ??= new User { FullName = "Super Admin", Email = email };
+        user.Role = await roles.Query().AsTracking().FirstAsync(r => r.Name == Role.SuperAdmin, cancellationToken);
+        user.IsActive = true;
+        user.PasswordHash = passwordHasher.HashPassword(user, password);
+
+        if (isNew)
+            await users.AddAsync(user, cancellationToken);
+        await users.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Super admin {UserId} was set from the command line", user.Id);
+        return isNew;
     }
 
     internal static UserDto ToDto(User user) => new()

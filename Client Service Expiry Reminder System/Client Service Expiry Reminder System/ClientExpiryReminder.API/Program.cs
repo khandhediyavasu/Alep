@@ -12,6 +12,14 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
+    var setSuperAdmin = args is [SuperAdminCommand.Name];
+    if (setSuperAdmin) // keep the log out of the questions and answers
+        builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Serilog:MinimumLevel:Default"] = "Error",
+            ["Serilog:MinimumLevel:Override:Microsoft.EntityFrameworkCore"] = "Error"
+        });
+
     builder.Host.UseSerilog((context, services, configuration) => configuration
         .ReadFrom.Configuration(context.Configuration)
         .ReadFrom.Services(services)
@@ -32,6 +40,12 @@ try
     var app = builder.Build();
 
     await app.InitialiseDatabaseAsync();
+
+    if (setSuperAdmin)
+    {
+        Environment.ExitCode = await SuperAdminCommand.RunAsync(app.Services);
+        return;
+    }
 
     // Request logging wraps the exception handler so it records the final status code
     // (e.g. 404 from NotFoundException) rather than seeing the raw exception as a 500.

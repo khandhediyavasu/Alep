@@ -11,8 +11,7 @@
      (Active / Expiring Soon / Expired) and every reminder interval shows up
      whenever you seed.
    * Phone numbers (90000000xx) and e-mails (@example.com) are placeholders.
-   * The admin user is NOT created here - the API creates it at start-up from
-     environment variables (Seed__AdminEmail / Seed__AdminPassword).
+   * The admin user is NOT created here - the API's super-admin command creates it.
    ============================================================================= */
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;

@@ -233,7 +233,17 @@ Seeded settings (**no secrets are ever stored here**):
 | LastLoginAt | datetime2(0) | Yes | |
 | CreatedAt / UpdatedAt | datetime2(0) | No | |
 
-The first super admin is created by the API at start-up from environment variables, not by SQL, so no password hash is ever committed.
+The first super admin is created with the API's `super-admin` command, not by SQL, so no password hash is ever committed.
+
+### 3.7 `AppSecrets`
+
+Secrets the API creates for itself (migration `AddAppSecrets`). Never returned by the API.
+
+| Column | Type | Null | Notes |
+|---|---|---|---|
+| Name | varchar(100) | No | PK. `Jwt.SigningKey` signs the sign-in tokens |
+| Value | varchar(500) | No | Base64. Deleting the row and restarting signs everyone out |
+| CreatedAt | datetime2(0) | No | |
 
 ---
 
