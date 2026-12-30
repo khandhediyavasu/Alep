@@ -54,7 +54,7 @@ public class InquiryEmailServiceTests : IDisposable
         Assert.StartsWith("Dear Sir/Madam,", mail.TextBody);
         Assert.Contains("13. Email ID and Mobile Number for Registration", mail.TextBody);
         Assert.Contains("Zalak Savaliya", mail.HtmlBody);
-        Assert.False(mail.IncludeFooter); // the letter ends with its own address
+        Assert.EndsWith("Zalak Savaliya", mail.TextBody); // the contact details come from the shared footer
 
         var log = Assert.Single(_db.NotificationLogs);
         Assert.Equal(NotificationType.InquiryThankYou, log.NotificationType);

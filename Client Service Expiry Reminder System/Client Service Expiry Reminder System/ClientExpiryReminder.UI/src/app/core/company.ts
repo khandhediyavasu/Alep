@@ -1,6 +1,6 @@
 /**
  * The company running this app. Shown in the sidebar, the page footer and on the client's own page.
- * The emails use the same details from the API's "Company" settings (appsettings.json).
+ * The API's "Company" settings (appsettings.json) hold the same for reports; the email footer is in its EmailLayout.cs.
  */
 export const COMPANY = {
   name: 'ALEP Environmental Services',

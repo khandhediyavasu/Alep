@@ -1,7 +1,8 @@
 namespace ClientExpiryReminder.API.Helpers;
 
 /// <summary>
-/// The company sending the reminders ("Company" section). Shown in the header and footer of every email.
+/// The company sending the reminders ("Company" section). Shown in the header of every email and on
+/// exported reports. The email footer is separate: see <see cref="EmailLayout"/>.
 /// </summary>
 public class CompanyOptions
 {
@@ -9,7 +10,7 @@ public class CompanyOptions
 
     public string Name { get; set; } = "ALEP Environmental Services";
 
-    /// <summary>GST identification number; omitted from emails when empty.</summary>
+    /// <summary>GST identification number; omitted from reports when empty.</summary>
     public string? Gstin { get; set; }
 
     /// <summary>Postal address, one entry per line. Set in appsettings.json only: the configuration binder
