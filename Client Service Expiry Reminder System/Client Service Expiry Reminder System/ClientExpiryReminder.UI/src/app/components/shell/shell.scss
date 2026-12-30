@@ -130,6 +130,9 @@ mat-nav-list {
 .shell-content {
   display: flex;
   flex-direction: column;
+  // The page only scrolls up and down: no sideways drag, no rubber-band bounce on phones.
+  overflow-x: hidden;
+  overscroll-behavior: none;
   background: var(--app-background);
 }
 
@@ -150,6 +153,9 @@ mat-nav-list {
 }
 
 .toolbar-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 1.02rem;
   font-weight: 700;
   color: var(--brand-800);
@@ -161,6 +167,7 @@ mat-nav-list {
 
 .toolbar-user {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 10px;
   padding: 4px 12px 4px 4px;
@@ -234,6 +241,16 @@ mat-nav-list {
 
   .shell-toolbar {
     height: 56px;
+    padding: 0 8px;
+    // A blurred bar flickers while scrolling on some phones.
+    background: #fff;
+    backdrop-filter: none;
+  }
+
+  .toolbar-title {
+    font-size: 0.95rem;
+    line-height: 1.2;
+    white-space: normal;
   }
 
   .progress-slot {
