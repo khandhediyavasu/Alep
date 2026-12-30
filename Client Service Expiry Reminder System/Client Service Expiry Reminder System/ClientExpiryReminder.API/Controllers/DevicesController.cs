@@ -1,4 +1,5 @@
 using ClientExpiryReminder.API.DTOs;
+using ClientExpiryReminder.API.Helpers;
 using ClientExpiryReminder.API.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -30,7 +31,7 @@ public class DevicesController(IDeviceService deviceService) : ApiControllerBase
     [ProducesResponseType<ApiResponse>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<ApiResponse<DeviceDto>>> Register(
         [FromBody] RegisterDeviceRequest request, CancellationToken cancellationToken) =>
-        OkResponse(await deviceService.RegisterAsync(request, cancellationToken), "Notifications turned on for this device.");
+        OkResponse(await deviceService.RegisterAsync(request, User.GetUserId(), cancellationToken), "Notifications turned on for this device.");
 
     /// <summary>Stops push notifications to one device.</summary>
     [HttpDelete("{id:int}")]

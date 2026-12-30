@@ -1,13 +1,14 @@
 ﻿@use '@angular/material' as mat;
 
-// Light theme: white surfaces, indigo/violet primary, Inter.
+// Light theme built from the company's leaf logo: white surfaces with fresh green accents, Inter.
+// Amber and red are kept for "expiring" and "expired", so they always mean something.
 html {
   color-scheme: light;
   @include mat.theme(
     (
       color: (
-        primary: mat.$violet-palette,
-        tertiary: mat.$magenta-palette,
+        primary: mat.$green-palette,
+        tertiary: mat.$cyan-palette,
       ),
       typography: (
         plain-family: 'Inter, "Segoe UI", Arial, sans-serif',
@@ -20,29 +21,49 @@ html {
     )
   );
 
+  // The generated greens are neon; use the logo's own, with neutral surfaces.
+  @include mat.theme-overrides(
+    (
+      primary: #1a7a3d,
+      on-primary: #ffffff,
+      primary-container: #d3f0d4,
+      on-primary-container: #12452a,
+      secondary-container: #dff5e0,
+      on-secondary-container: #17603a,
+      surface: #ffffff,
+      surface-container: #ffffff,
+      surface-container-low: #ffffff,
+      surface-container-high: #ffffff,
+      surface-container-highest: #eef3ec,
+      on-surface: #1c261e,
+      on-surface-variant: #55614f,
+      outline: #a9b5a5,
+      outline-variant: #dfe6dc,
+    )
+  );
+
   // Brand colours used outside Material components.
-  --brand-900: #1e1b4b;
-  --brand-800: #312e81;
-  --brand-600: #4f46e5;
-  --brand-500: #6366f1;
-  --brand-400: #818cf8;
-  --brand-100: #e0e7ff;
-  --brand-50: #eef2ff;
-  --brand-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 120%);
+  --brand-900: #12452a;
+  --brand-800: #17603a;
+  --brand-600: #1a7a3d;
+  --brand-500: #3aa346;
+  --brand-100: #d3f0d4;
+  --brand-50: #effaf0;
+  --ink: #17211a;
 
-  --app-background: #f4f5fb;
+  --app-background: #f6faf6;
   --app-surface: #ffffff;
-  --app-border: #e7e8f2;
-  --app-muted: #5f6478;
+  --app-border: #e2e8df;
+  --app-muted: #5a6656;
   --app-radius: 16px;
-  --app-shadow: 0 1px 2px rgba(30, 27, 75, 0.05), 0 4px 16px rgba(30, 27, 75, 0.06);
-  --app-shadow-hover: 0 2px 4px rgba(30, 27, 75, 0.06), 0 12px 28px rgba(30, 27, 75, 0.12);
+  --app-shadow: 0 1px 2px rgba(20, 41, 27, 0.05), 0 4px 14px rgba(20, 41, 27, 0.04);
+  --app-shadow-hover: 0 2px 4px rgba(20, 41, 27, 0.06), 0 12px 26px rgba(20, 41, 27, 0.12);
 
-  // Rounder form fields and cards; pill buttons stay the Material default.
+  // Rounder form fields and cards, and buttons with the same corners as the fields.
   @include mat.form-field-overrides(
     (
       outlined-container-shape: 10px,
-      outlined-outline-color: #d9dbe8,
+      outlined-outline-color: #cfd8cb,
       // Compact text: 14px input and label instead of Material's 16px.
       container-text-size: 14px,
       outlined-label-text-size: 14px,
@@ -56,9 +77,24 @@ html {
 
   // Compact fields everywhere: 48px tall instead of 56px (the floating label still fits).
   @include mat.form-field-density(-2);
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 10px,
+      outlined-container-shape: 10px,
+      text-container-shape: 10px,
+      outlined-outline-color: #cfd8cb,
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-shape: 12px,
+    )
+  );
   @include mat.dialog-overrides(
     (
-      container-shape: 20px,
+      container-shape: 18px,
+      subhead-size: 1.3rem,
+      subhead-weight: 700,
     )
   );
   @include mat.table-overrides(
@@ -85,7 +121,7 @@ body {
   margin: 0;
   font-family: Inter, 'Segoe UI', Arial, sans-serif;
   background: var(--app-background);
-  color: #1f2033;
+  color: #1c261e;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -134,7 +170,7 @@ a {
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.25;
-    color: #191a33;
+    color: var(--ink);
   }
 }
 
@@ -154,7 +190,7 @@ a {
   font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #191a33;
+  color: var(--ink);
 }
 
 // ---- Panels ------------------------------------------------------------------------------
@@ -201,8 +237,8 @@ a {
   margin-left: 6px;
   padding: 0 7px;
   border-radius: 10px;
-  background: var(--brand-gradient);
-  color: var(--mat-sys-on-primary);
+  background: var(--brand-600);
+  color: #fff;
   font-size: 0.75rem;
   line-height: 18px;
 }
@@ -266,13 +302,13 @@ a {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     white-space: nowrap;
-    color: #6b6f86;
-    background: #f8f8fd;
+    color: #5f6b5b;
+    background: #f7f9f5;
     border-bottom-color: var(--app-border);
   }
 
   td.mat-mdc-cell {
-    border-bottom-color: #f0f1f7;
+    border-bottom-color: #edf1ea;
   }
 
   td.mat-mdc-cell,
@@ -298,7 +334,7 @@ a {
 
 .cell-link {
   font-weight: 600;
-  color: #312e81;
+  color: var(--brand-800);
   text-decoration: none;
 
   &:hover {
@@ -431,7 +467,7 @@ a {
   margin: 4px 0 14px;
   font-size: 1rem;
   font-weight: 700;
-  color: #191a33;
+  color: var(--ink);
 }
 
 .form-section-help {
@@ -483,6 +519,27 @@ a {
   padding-top: 8px;
   border-top: 1px solid var(--app-border);
   margin-top: 8px;
+}
+
+// Fields stacked in a dialog. The top padding keeps the first floating label from being cut off.
+.dialog-fields {
+  display: grid;
+  gap: 16px;
+  padding-top: 6px;
+
+  p,
+  .form-banner {
+    margin: 0;
+  }
+}
+
+// Name and email at the top of the account menu (rendered in an overlay, outside the shell).
+.account-info {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--app-border);
 }
 
 // ---- Client details ----------------------------------------------------------------------
@@ -598,14 +655,13 @@ app-summary-card {
 }
 
 .summary-card {
-  --tone: #4f46e5;
+  --tone: var(--brand-600);
+  --tone-soft: var(--brand-50);
   height: 100%;
   box-sizing: border-box;
-  --tone-soft: #eef2ff;
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 14px;
   flex-direction: column;
   gap: 12px;
   padding: 18px;
@@ -619,15 +675,6 @@ app-summary-card {
   transition:
     transform 160ms ease,
     box-shadow 160ms ease;
-
-  // Coloured accent along the top edge.
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto;
-    height: 4px;
-    background: var(--tone);
-  }
 
   &:hover {
     transform: translateY(-2px);
@@ -657,12 +704,12 @@ app-summary-card {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.1;
-  color: #191a33;
+  color: var(--ink);
 }
 
 .summary-label {
   font-weight: 600;
-  color: #33354d;
+  color: #334036;
 }
 
 .summary-caption {
@@ -671,28 +718,28 @@ app-summary-card {
 }
 
 .summary-card.tone-primary {
-  --tone: #4f46e5;
-  --tone-soft: #eef2ff;
+  --tone: var(--brand-600);
+  --tone-soft: #e3efe2;
 }
 
 .summary-card.tone-sky {
-  --tone: #0284c7;
-  --tone-soft: #e0f2fe;
+  --tone: #23688c;
+  --tone-soft: #e2eff5;
 }
 
 .summary-card.tone-teal {
-  --tone: #0d9488;
-  --tone-soft: #ccfbf1;
+  --tone: #14766a;
+  --tone-soft: #dff1ee;
 }
 
 .summary-card.tone-violet {
-  --tone: #7c3aed;
-  --tone-soft: #f3e8ff;
+  --tone: #46608f;
+  --tone-soft: #e6ebf5;
 }
 
 .summary-card.tone-neutral {
-  --tone: #64748b;
-  --tone-soft: #f1f5f9;
+  --tone: #5a6656;
+  --tone-soft: #eef2ec;
 }
 
 .summary-card.tone-success {
@@ -701,13 +748,17 @@ app-summary-card {
 }
 
 .summary-card.tone-warning {
-  --tone: #d97706;
-  --tone-soft: #fef3c7;
+  --tone: #a35a00;
+  --tone-soft: #ffe9c2;
+  background: #fffaf0;
+  border-color: #f3dfb8;
 }
 
 .summary-card.tone-danger {
-  --tone: #dc2626;
-  --tone-soft: #fee2e2;
+  --tone: #b3261e;
+  --tone-soft: #fcdcda;
+  background: #fff7f6;
+  border-color: #f3cfcc;
 }
 
 // ---- Dashboard hero banner -----------------------------------------------------------------
@@ -721,33 +772,18 @@ app-summary-card {
   margin-bottom: 20px;
   padding: 26px 28px;
   border-radius: 20px;
-  background: var(--brand-gradient);
+  background: linear-gradient(100deg, #1a7a3d 0%, #23864a 100%);
   color: #fff;
   overflow: hidden;
-  box-shadow: 0 12px 32px rgba(79, 70, 229, 0.28);
 
-  // Soft decorative circles.
-  &::before,
-  &::after {
+  // The login page's hills, as one soft shape along the bottom.
+  &::before {
     content: '';
     position: absolute;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.1);
+    inset: 25% 0 0;
+    background: rgba(8, 70, 35, 0.28);
+    mask: url('/hills.svg') center bottom / 100% 100% no-repeat;
     pointer-events: none;
-  }
-
-  &::before {
-    width: 260px;
-    height: 260px;
-    right: -60px;
-    top: -120px;
-  }
-
-  &::after {
-    width: 160px;
-    height: 160px;
-    right: 180px;
-    bottom: -110px;
   }
 
   > * {
@@ -789,8 +825,8 @@ app-summary-card {
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(8, 60, 28, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   color: #fff;
   font-size: 0.85rem;
   font-weight: 600;
@@ -798,7 +834,7 @@ app-summary-card {
   backdrop-filter: blur(4px);
 
   &:hover {
-    background: rgba(255, 255, 255, 0.26);
+    background: rgba(8, 60, 28, 0.6);
   }
 
   mat-icon {
@@ -815,7 +851,7 @@ app-summary-card {
 
   .hero-primary.mat-mdc-unelevated-button {
     --mat-button-filled-container-color: #fff;
-    --mat-button-filled-label-text-color: #4338ca;
+    --mat-button-filled-label-text-color: var(--brand-800);
     font-weight: 700;
   }
 
@@ -1167,7 +1203,7 @@ app-devices-panel {
   display: flex;
   gap: 6px;
   align-items: flex-start;
-  background: #eef4fc;
+  background: var(--brand-50);
   border-radius: 8px;
   padding: 8px 12px;
   margin: 8px 0 12px;

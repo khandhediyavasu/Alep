@@ -146,7 +146,7 @@ ClientExpiryReminder.API/
 | Firebase web config (public) | API configuration, served to the browser by `GET /api/devices/push-config` (Phase 6: no UI rebuild per environment) | `Firebase:Web:ApiKey`, `ProjectId`, `MessagingSenderId`, `AppId`, `VapidKey` |
 | SMTP host/port/user | `appsettings.json` | `Smtp:Host` |
 | SMTP password | User Secrets / environment variable | `Smtp__Password` |
-| Initial admin account | User Secrets / environment variable, used **only** when the Users table is empty | `Seed__AdminEmail`, `Seed__AdminPassword` |
+| First super admin | User Secrets / environment variable, used **only** while there is no super admin | `Seed__AdminEmail`, `Seed__AdminPassword` |
 | Business time zone (defines "today") | `appsettings.json` | `App:TimeZone` = `Asia/Kolkata` |
 | Business settings (intervals, run time, recipients) | `ApplicationSettings` **table**, editable from the Settings page | `Reminder.IntervalDays` |
 
@@ -312,7 +312,7 @@ sequenceDiagram
 - Push is **optional and admin-only**: admins opt in on *Settings → Push notifications on your devices → Turn on for this device*. Clients are **not** expected to install anything.
 - **Devices are addressed by their Firebase Installation ID (FID).** (Updated in Phase 6: the current Firebase SDKs deprecate registration tokens, `getToken()` and `MulticastMessage.Tokens`.) Flow: the user clicks **Turn on** → the browser permission prompt appears (on iOS it must come from a user tap inside the **installed** home-screen PWA, iOS 16.4+) → `register(messaging, { vapidKey, serviceWorkerRegistration })` → the FID arrives in `onRegistered()` → `POST /api/devices/register { token: fid, platform, deviceName }`. The server sends with `MulticastMessage.Fids`.
 - One admin can register many devices. The token column is **unique**: if the same FID is registered again it is updated, not duplicated. The app re-registers on every start; Firebase refreshes the FCM side weekly and reports a rotated FID through `onRegistered()`.
-- **No owner until sign-in (Phase 6 decision):** `DeviceTokens.UserId` is nullable. Until Phase 8 devices have no owner and every active device gets every reminder; Phase 8 attaches a device to the user who signs in on it.
+- **No owner until sign-in (Phase 6 decision):** `DeviceTokens.UserId` is nullable. Since Phase 8 a device belongs to the signed-in user who turned it on; every active device still gets every reminder, until its user is turned off.
 - The Angular service worker (`ngsw-worker.js`, offline caching, scope `/`) and the push worker (`firebase-messaging-sw.js`, scope `/firebase-cloud-messaging-push-scope`) are registered **under separate scopes**, so they don't conflict. The push worker is plain JavaScript (no Firebase code needed to display a Web Push message).
 - **Test notification:** `POST /api/notifications/test` sends to every active device (or one) and logs a row with `NotificationType = 'Test'`.
 
@@ -320,12 +320,14 @@ sequenceDiagram
 
 ## 8. Authentication and authorisation
 
-- `POST /api/auth/login` (email + password) → verifies with `PasswordHasher<User>` → returns a JWT (HMAC-SHA256) containing `sub`, `email`, `name`, `role`, and an 8-hour expiry.
-- All endpoints except `/api/auth/login` require `[Authorize]`. Admin-only actions use the policy `RequireAdmin`.
-- **Future roles:** the `Roles` table plus role claims plus named policies (`CanManageClients`, `CanManageSettings`, …). Adding a *Staff* role means inserting a row and mapping it to policies, with no schema change.
-- **Logout:** the Angular app discards the token and redirects to `/login`. JWTs are stateless, and the 8-hour lifetime limits exposure. A server-side revocation list is not included, to keep things simple; it can be added later.
+- `POST /api/auth/login` (email + password) → verifies with `PasswordHasher<User>` → returns a JWT (HMAC-SHA256) containing `sub`, `name`, `role`, a fingerprint of the password hash (`pwd`), and an 8-hour expiry. After 5 wrong passwords an email address waits up to 5 minutes.
+- Every endpoint requires a signed-in user by default (fallback policy), except `/api/auth/login`, `/api/subscribe/*` (clients' personal links) and `/health`. `/api/users/*` and `/api/system/status` use the policy `SuperAdminOnly`.
+- **Roles:** `SuperAdmin` manages users and can do everything else; `User` can use the whole app but not manage users. Super admins add users, change their role, turn sign-in off and reset passwords on the **Users** page. They can't turn off or demote themselves, so there is always one left. An `Admin` role seeded by earlier versions is unused.
+- **Checked on every request:** the API reloads the user, so turning a user off, changing their role or changing their password takes effect at once, even for tokens that have not expired.
+- **Future roles:** the `Roles` table plus role claims plus named policies (`CanManageClients`, `CanManageSettings`, …). Adding another role means inserting a row and mapping it to policies, with no schema change.
+- **Logout:** the Angular app discards the token and redirects to `/login`. A copied token stays usable until it expires (8 hours) or the user's password changes; there is no server-side revocation list.
 - Login is **rate-limited** (5 attempts/minute per IP) with the built-in ASP.NET Core rate limiter.
-- The first admin is created at start-up from `Seed__AdminEmail` / `Seed__AdminPassword` **only if no users exist**, so no password is ever hardcoded.
+- The first super admin is created at start-up from `Seed__AdminEmail` / `Seed__AdminPassword` **only while there is no super admin**, so no password is ever hardcoded.
 
 ---
 
@@ -358,6 +360,10 @@ Endpoints marked ➕ are **additions** to the spec, needed by the UI it describe
 |---|---|---|
 | POST | `/api/auth/login` ➕ | Log in, returns JWT |
 | GET | `/api/auth/me` ➕ | Current user profile |
+| POST | `/api/auth/change-password` ➕ | Change your own password; returns a new JWT |
+| GET, POST | `/api/users` ➕ | List / add users (super admin) |
+| GET, PUT | `/api/users/{id}` ➕ | Read / change name, email, role, sign-in on or off (super admin) |
+| POST | `/api/users/{id}/reset-password` ➕ | Set someone else's password (super admin) |
 | GET | `/api/clients` | Paged list. Query: `search`, `area`, `phone`, `serviceType`, `status`, `expiryFrom`, `expiryTo`, `page`, `pageSize`, `sortBy` (`Name` \| `Area` \| `Expiry` \| `CteExpiry` \| `CcaExpiry` \| `CgwaExpiry` \| `CreatedAt`), `sortDir` (`Asc` \| `Desc`) |
 | GET | `/api/clients/areas` ➕ | Distinct areas, for the area filter drop-down |
 | GET | `/api/clients/{id}` | Client details with the computed status of each service |
@@ -377,9 +383,9 @@ Endpoints marked ➕ are **additions** to the spec, needed by the UI it describe
 | POST | `/api/notifications/run-now` ➕ | Run the reminder pass immediately (admin; still idempotent) |
 | GET | `/api/notifications/settings` | Reminder and notification settings |
 | PUT | `/api/notifications/settings` ➕ | Update settings from the Settings page |
-| GET | `/api/devices` ➕ | Registered devices (Phase 8: only the caller's own) |
+| GET | `/api/devices` ➕ | Registered devices |
 | POST | `/api/devices/register` | Register or refresh a device's FCM installation ID (FID) |
-| DELETE | `/api/devices/{id}` | Unregister a device (Phase 8: only the caller's own) |
+| DELETE | `/api/devices/{id}` | Unregister a device |
 | GET | `/api/devices/push-config` ➕ | Public Firebase web config, and whether push works on the server (Phase 6) |
 
 ---

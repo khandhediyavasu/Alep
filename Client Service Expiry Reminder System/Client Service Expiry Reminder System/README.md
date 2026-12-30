@@ -40,7 +40,7 @@ Documentation/
 | 5 | Automated expiry checking + reminder scheduling | ✅ Delivered |
 | 6 | Firebase Cloud Messaging | ✅ Delivered, awaiting review |
 | 7 | Excel export | ⏳ |
-| 8 | Authentication & security | ⏳ |
+| 8 | Authentication & security | ✅ Super admin, users and sign-in |
 | 9 | End-to-end testing & bug fixes | ⏳ |
 | 10 | Deployment (IIS / Windows Server) | ⏳ |
 
@@ -61,6 +61,19 @@ dotnet run --project ClientExpiryReminder.API --launch-profile http
 ```
 
 Set the connection string once with `dotnet user-secrets`. The first run creates and seeds the `ClientExpiryReminder` database on that server. Open http://localhost:5080/swagger. Details are in [Documentation/03-Phase2-API-Setup.md](Documentation/03-Phase2-API-Setup.md).
+
+## Sign-in and users (Phase 8)
+
+Everyone signs in. Set the first **super admin** once, before starting the API (it is created only while there is none):
+
+```powershell
+dotnet user-secrets set "Seed:AdminEmail" "you@example.com" --project ClientExpiryReminder.API
+```
+```powershell
+dotnet user-secrets set "Seed:AdminPassword" "choose-a-password" --project ClientExpiryReminder.API
+```
+
+The super admin adds everyone else on the **Users** page. On the server, set `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` and `JWT_KEY` in `.env` (see `.env.example`).
 
 ## Run the UI (Phase 4)
 

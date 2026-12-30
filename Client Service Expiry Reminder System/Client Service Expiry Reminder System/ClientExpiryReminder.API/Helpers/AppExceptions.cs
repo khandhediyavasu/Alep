@@ -27,3 +27,9 @@ public class BusinessValidationException(string message, IDictionary<string, str
 
 /// <summary>409: the request conflicts with existing data.</summary>
 public class ConflictException(string message) : AppException(message, StatusCodes.Status409Conflict);
+
+/// <summary>401: not signed in, or the email/password is wrong.</summary>
+public class UnauthorizedException(string message) : AppException(message, StatusCodes.Status401Unauthorized);
+
+/// <summary>429: too many failed attempts; try again later.</summary>
+public class TooManyAttemptsException(string message) : AppException(message, StatusCodes.Status429TooManyRequests);

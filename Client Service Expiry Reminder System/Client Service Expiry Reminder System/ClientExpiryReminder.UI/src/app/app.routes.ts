@@ -1,8 +1,9 @@
 import { Routes } from '@angular/router';
 import { Shell } from './components/shell/shell';
+import { authGuard, loginPageGuard, superAdminGuard } from './guards/auth.guard';
 import { unsavedChangesGuard } from './guards/unsaved-changes.guard';
 
-/** Pages are lazy-loaded. (Login and the auth guard are added in Phase 8.) */
+/** Pages are lazy-loaded. Everything inside the shell needs a signed-in user. */
 export const routes: Routes = [
   {
     // The client's personal sign-up page: public, outside the admin layout.
@@ -11,8 +12,15 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/subscribe/subscribe').then((m) => m.Subscribe),
   },
   {
+    path: 'login',
+    title: 'Sign in',
+    canActivate: [loginPageGuard],
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+  },
+  {
     path: '',
     component: Shell,
+    canActivate: [authGuard],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
@@ -80,6 +88,12 @@ export const routes: Routes = [
         title: 'Settings',
         canDeactivate: [unsavedChangesGuard],
         loadComponent: () => import('./pages/settings/settings').then((m) => m.Settings),
+      },
+      {
+        path: 'users',
+        title: 'Users',
+        canActivate: [superAdminGuard],
+        loadComponent: () => import('./pages/users/users').then((m) => m.Users),
       },
       { path: '**', redirectTo: 'dashboard' },
     ],

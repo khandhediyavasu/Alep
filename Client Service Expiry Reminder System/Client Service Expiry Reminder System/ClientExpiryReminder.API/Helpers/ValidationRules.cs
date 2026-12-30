@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.RegularExpressions;
 
 namespace ClientExpiryReminder.API.Helpers;
 
@@ -12,6 +13,17 @@ public static class ValidationMessages
     public const string InvalidDate = "Enter a valid date in yyyy-MM-dd format.";
     public const string DateOutOfRange = "Date must be between 01-01-2000 and 31-12-2099.";
     public const string DateRangeOrder = "'From' date must be on or before 'To' date.";
+}
+
+/// <summary>Checks shared by request validation and start-up code.</summary>
+public static partial class ValidationRules
+{
+    public const string EmailPattern = @"^\s*[^@\s]+@[^@\s]+\.[^@\s]{2,}\s*$";
+
+    public static bool IsEmail(string value) => EmailRegex().IsMatch(value);
+
+    [GeneratedRegex(EmailPattern)]
+    private static partial Regex EmailRegex();
 }
 
 /// <summary>Earliest and latest expiry dates accepted (matches the database CHECK constraints).</summary>

@@ -1,0 +1,86 @@
+<app-page-header heading="Users" subtitle="The people who can sign in to this app.">
+  <button mat-flat-button type="button" (click)="edit(null)">
+    <mat-icon>person_add</mat-icon>
+    Add user
+  </button>
+</app-page-header>
+
+<section class="panel">
+  <div class="table-wrap" [class.is-loading]="loading()">
+    <table mat-table [dataSource]="users()" class="data-table">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let u">
+          <div class="person" [class.is-off]="!u.isActive">
+            <span class="person-initial" aria-hidden="true">{{ u.fullName.charAt(0).toUpperCase() }}</span>
+            <div>
+              <b>{{ u.fullName }}</b>
+              @if (u.id === currentUser()?.id) {
+                <span class="muted small"> (you)</span>
+              }
+              <div class="muted small">{{ u.email }}</div>
+            </div>
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>Role</th>
+        <td mat-cell *matCellDef="let u" class="nowrap">
+          @if (u.role === 'SuperAdmin') {
+            <span class="role-chip"><mat-icon inline>shield_person</mat-icon> Super admin</span>
+          } @else {
+            User
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>Sign-in</th>
+        <td mat-cell *matCellDef="let u">
+          <span class="status-badge" [class]="u.isActive ? 'status-Active' : 'status-Expired'">{{ u.isActive ? 'On' : 'Off' }}</span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="lastLogin">
+        <th mat-header-cell *matHeaderCellDef>Last signed in</th>
+        <td mat-cell *matCellDef="let u" class="nowrap">{{ u.lastLoginAt | timestamp: 'Never' }}</td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="actions-cell"><span class="cdk-visually-hidden">Actions</span></th>
+        <td mat-cell *matCellDef="let u" class="actions-cell nowrap">
+          <button mat-icon-button type="button" (click)="edit(u)" matTooltip="Edit" [attr.aria-label]="'Edit ' + u.fullName">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="changePassword(u)"
+            [matTooltip]="u.id === currentUser()?.id ? 'Change password' : 'Reset password'"
+            [attr.aria-label]="(u.id === currentUser()?.id ? 'Change password of ' : 'Reset password of ') + u.fullName"
+          >
+            <mat-icon>key</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let u; columns: columns()"></tr>
+
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" [attr.colspan]="columns().length">
+          <div class="table-state">
+            @if (error()) {
+              <mat-icon class="state-icon error">cloud_off</mat-icon>
+              <p>{{ error() }}</p>
+              <button mat-stroked-button type="button" (click)="load()">Try again</button>
+            } @else {
+              <mat-spinner diameter="32" />
+            }
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+</section>

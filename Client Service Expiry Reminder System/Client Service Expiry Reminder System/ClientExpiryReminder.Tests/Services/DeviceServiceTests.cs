@@ -14,6 +14,7 @@ namespace ClientExpiryReminder.Tests.Services;
 public class DeviceServiceTests : IDisposable
 {
     private static readonly DateOnly Today = new(2026, 12, 11);
+    private const int UserId = 1;
 
     private readonly InMemoryAppDbContext _db = InMemoryAppDbContext.Create();
     private readonly MovableClock _clock = new(Today);
@@ -69,7 +70,7 @@ public class DeviceServiceTests : IDisposable
     public async Task A_client_device_belongs_to_the_client_and_is_not_an_admin_device()
     {
         var client = AddClient();
-        await CreateService().RegisterAsync(Request("admin-fid"));
+        await CreateService().RegisterAsync(Request("admin-fid"), UserId);
 
         await CreateService().RegisterClientDeviceAsync(client.PushLinkToken, Request("client-fid", DevicePlatform.Android, "Chrome on Android"));
 
@@ -81,7 +82,7 @@ public class DeviceServiceTests : IDisposable
         Assert.Equal($"http://localhost:4200/subscribe/{client.PushLinkToken}", push.SignUpLink);
 
         // The same browser opening the admin app again moves back to the admins.
-        await CreateService().RegisterAsync(Request("client-fid"));
+        await CreateService().RegisterAsync(Request("client-fid"), UserId);
         Assert.Null(_db.DeviceTokens.AsNoTracking().Single(d => d.Token == "client-fid").ClientId);
     }
 
@@ -90,7 +91,7 @@ public class DeviceServiceTests : IDisposable
     {
         var client = AddClient();
         await CreateService().RegisterClientDeviceAsync(client.PushLinkToken, Request("client-fid"));
-        await CreateService().RegisterAsync(Request("admin-fid"));
+        await CreateService().RegisterAsync(Request("admin-fid"), UserId);
 
         await CreateService().UnregisterClientDeviceAsync(client.PushLinkToken, "admin-fid"); // not theirs: ignored
         await CreateService().UnregisterClientDeviceAsync(client.PushLinkToken, "client-fid");
@@ -103,7 +104,7 @@ public class DeviceServiceTests : IDisposable
     public async Task Client_test_push_goes_to_the_clients_devices_only()
     {
         var client = AddClient();
-        await CreateService().RegisterAsync(Request("admin-fid"));
+        await CreateService().RegisterAsync(Request("admin-fid"), UserId);
         await CreateService().RegisterClientDeviceAsync(client.PushLinkToken, Request("client-fid"));
 
         var result = await CreateService().SendClientTestAsync(client.Id);
@@ -114,13 +115,13 @@ public class DeviceServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Register_adds_a_device_without_an_owner()
+    public async Task Register_adds_a_device_owned_by_the_signed_in_user()
     {
-        var device = await CreateService().RegisterAsync(Request("  fid-1  "));
+        var device = await CreateService().RegisterAsync(Request("  fid-1  "), UserId);
 
         var row = _db.DeviceTokens.AsNoTracking().Single();
         Assert.Equal("fid-1", row.Token);
-        Assert.Null(row.UserId);
+        Assert.Equal(UserId, row.UserId);
         Assert.True(row.IsActive);
         Assert.Equal(_clock.UtcNow, row.LastSeenAt);
         Assert.Equal(row.Id, device.Id);
@@ -131,11 +132,11 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Registering_the_same_device_again_updates_it_instead_of_adding_a_copy()
     {
-        var first = await CreateService().RegisterAsync(Request("fid-1"));
+        var first = await CreateService().RegisterAsync(Request("fid-1"), UserId);
         await CreateService().UnregisterAsync(first.Id);
 
         _clock.Today = Today.AddDays(3);
-        var again = await CreateService().RegisterAsync(Request("fid-1", DevicePlatform.Android, "Chrome on Android"));
+        var again = await CreateService().RegisterAsync(Request("fid-1", DevicePlatform.Android, "Chrome on Android"), UserId);
 
         var row = _db.DeviceTokens.AsNoTracking().Single();
         Assert.Equal(first.Id, again.Id);
@@ -148,7 +149,7 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Register_rejects_an_empty_id()
     {
-        var ex = await Assert.ThrowsAsync<BusinessValidationException>(() => CreateService().RegisterAsync(Request("   ")));
+        var ex = await Assert.ThrowsAsync<BusinessValidationException>(() => CreateService().RegisterAsync(Request("   "), UserId));
         Assert.Contains("token", ex.Errors!.Keys);
         Assert.Empty(_db.DeviceTokens);
     }
@@ -157,10 +158,10 @@ public class DeviceServiceTests : IDisposable
     public async Task List_shows_only_active_devices_most_recent_first()
     {
         var service = CreateService();
-        var older = await service.RegisterAsync(Request("fid-old", name: "Old laptop"));
+        var older = await service.RegisterAsync(Request("fid-old", name: "Old laptop"), UserId);
         _clock.Today = Today.AddDays(1);
-        var newer = await service.RegisterAsync(Request("fid-new", name: "Phone"));
-        var removed = await service.RegisterAsync(Request("fid-removed", name: "Removed"));
+        var newer = await service.RegisterAsync(Request("fid-new", name: "Phone"), UserId);
+        var removed = await service.RegisterAsync(Request("fid-removed", name: "Removed"), UserId);
         await service.UnregisterAsync(removed.Id);
 
         var devices = await CreateService().GetDevicesAsync();
@@ -171,7 +172,7 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Unregister_turns_the_device_off_and_unknown_ids_are_not_found()
     {
-        var device = await CreateService().RegisterAsync(Request("fid-1"));
+        var device = await CreateService().RegisterAsync(Request("fid-1"), UserId);
 
         await CreateService().UnregisterAsync(device.Id);
 
@@ -223,8 +224,8 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Test_push_goes_to_all_devices_and_is_logged()
     {
-        await CreateService().RegisterAsync(Request("fid-1"));
-        await CreateService().RegisterAsync(Request("fid-2"));
+        await CreateService().RegisterAsync(Request("fid-1"), UserId);
+        await CreateService().RegisterAsync(Request("fid-2"), UserId);
 
         var result = await CreateService().SendTestAsync(null);
 
@@ -246,8 +247,8 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Test_push_to_one_device_only()
     {
-        await CreateService().RegisterAsync(Request("fid-1"));
-        var second = await CreateService().RegisterAsync(Request("fid-2"));
+        await CreateService().RegisterAsync(Request("fid-1"), UserId);
+        var second = await CreateService().RegisterAsync(Request("fid-2"), UserId);
 
         await CreateService().SendTestAsync(second.Id);
 
@@ -257,8 +258,8 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Test_push_removes_devices_that_no_longer_exist()
     {
-        await CreateService().RegisterAsync(Request("fid-good"));
-        await CreateService().RegisterAsync(Request("fid-gone"));
+        await CreateService().RegisterAsync(Request("fid-good"), UserId);
+        await CreateService().RegisterAsync(Request("fid-gone"), UserId);
         _push.InvalidTokens.Add("fid-gone");
 
         var result = await CreateService().SendTestAsync(null);
@@ -272,7 +273,7 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Test_push_failure_is_logged_as_failed()
     {
-        await CreateService().RegisterAsync(Request("fid-gone"));
+        await CreateService().RegisterAsync(Request("fid-gone"), UserId);
         _push.InvalidTokens.Add("fid-gone");
 
         var result = await CreateService().SendTestAsync(null);
@@ -286,7 +287,7 @@ public class DeviceServiceTests : IDisposable
     [Fact]
     public async Task Test_push_records_a_failure_of_the_whole_request()
     {
-        await CreateService().RegisterAsync(Request("fid-1"));
+        await CreateService().RegisterAsync(Request("fid-1"), UserId);
         var service = CreateService(new ThrowingPushSender());
 
         var result = await service.SendTestAsync(null);

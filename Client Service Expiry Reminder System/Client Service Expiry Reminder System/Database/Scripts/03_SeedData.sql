@@ -31,7 +31,10 @@ GO
    ----------------------------------------------------------------------------- */
 INSERT INTO dbo.Roles (Name, Description)
 SELECT v.Name, v.Description
-FROM (VALUES (N'Admin', N'Full access to all features and settings.')) AS v (Name, Description)
+FROM (VALUES
+    (N'SuperAdmin', N'Full access, including managing users.'),
+    (N'User', N'Clients, inquiries, reports, notifications and settings. Cannot manage users.')
+) AS v (Name, Description)
 WHERE NOT EXISTS (SELECT 1 FROM dbo.Roles r WHERE r.Name = v.Name);
 
 PRINT 'Roles seeded.';

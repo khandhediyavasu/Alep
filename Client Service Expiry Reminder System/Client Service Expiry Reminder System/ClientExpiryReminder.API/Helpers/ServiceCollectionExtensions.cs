@@ -1,12 +1,17 @@
 using System.Reflection;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ClientExpiryReminder.API.BackgroundJobs;
 using ClientExpiryReminder.API.Data;
 using ClientExpiryReminder.API.DTOs;
+using ClientExpiryReminder.API.Models;
 using ClientExpiryReminder.API.Repositories;
 using ClientExpiryReminder.API.Services;
 using ClientExpiryReminder.API.Services.Notifications;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
@@ -33,6 +38,13 @@ public static class ServiceCollectionExtensions
         services.Configure<SmtpOptions>(configuration.GetSection(SmtpOptions.SectionName));
         services.Configure<CompanyOptions>(configuration.GetSection(CompanyOptions.SectionName));
         services.Configure<FirebaseOptions>(configuration.GetSection(FirebaseOptions.SectionName));
+        services.Configure<SeedOptions>(configuration.GetSection(SeedOptions.SectionName));
+        services.AddOptions<JwtOptions>()
+            .Bind(configuration.GetSection(JwtOptions.SectionName))
+            .Validate(o => string.IsNullOrWhiteSpace(o.Key) || Encoding.UTF8.GetByteCount(o.Key.Trim()) >= JwtOptions.MinKeyBytes,
+                $"Jwt:Key must be at least {JwtOptions.MinKeyBytes} characters of random text.")
+            .Validate(o => o.ExpiryMinutes > 0, "Jwt:ExpiryMinutes must be greater than 0.")
+            .ValidateOnStart();
         return services;
     }
 
@@ -92,6 +104,56 @@ public static class ServiceCollectionExtensions
         // Push devices (Phase 6)
         services.AddScoped<IDeviceService, DeviceService>();
 
+        // Sign-in and users (Phase 8)
+        services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
+        services.AddSingleton<ITokenService, TokenService>();
+        services.AddScoped<IAuthService, AuthService>();
+        services.AddScoped<IUserService, UserService>();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Every endpoint needs a signed-in user unless it is marked <c>[AllowAnonymous]</c>, so a new
+    /// controller is protected by default.
+    /// </summary>
+    public static IServiceCollection AddApiAuthentication(this IServiceCollection services)
+    {
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
+        services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
+            .Configure<ITokenService>((options, tokens) =>
+            {
+                options.MapInboundClaims = false;
+                options.TokenValidationParameters = tokens.ValidationParameters;
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var auth = context.HttpContext.RequestServices.GetRequiredService<IAuthService>();
+                        var principal = await auth.RefreshPrincipalAsync(context.Principal!, context.HttpContext.RequestAborted);
+                        if (principal is null)
+                            context.Fail("The user was turned off or their password changed.");
+                        else
+                            context.Principal = principal;
+                    },
+                    // Same envelope as every other error.
+                    OnChallenge = context =>
+                    {
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        return context.Response.WriteAsJsonAsync(ApiResponse.Fail("Please sign in."));
+                    },
+                    OnForbidden = context =>
+                    {
+                        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                        return context.Response.WriteAsJsonAsync(ApiResponse.Fail("You do not have permission to do that."));
+                    }
+                };
+            });
+
+        services.AddAuthorizationBuilder()
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+            .AddPolicy(AuthPolicies.SuperAdminOnly, policy => policy.RequireRole(Role.SuperAdmin));
         return services;
     }
 
@@ -164,6 +226,18 @@ public static class ServiceCollectionExtensions
                 Version = "v1",
                 Description = "Manages clients' CTE / CCA / CGWA service expiry dates, dashboards, " +
                               "Excel reports and automated expiry reminders (FCM push and e-mail)."
+            });
+
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+            {
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT",
+                Description = "The token from POST /api/auth/login."
+            });
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
             });
 
             var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";

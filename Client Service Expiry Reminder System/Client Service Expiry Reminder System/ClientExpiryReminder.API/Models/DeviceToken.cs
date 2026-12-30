@@ -4,7 +4,7 @@ namespace ClientExpiryReminder.API.Models;
 public class DeviceToken : IHasCreatedAt
 {
     public int Id { get; set; }
-    /// <summary>Owner. Null until sign-in exists (Phase 8); then the signed-in user who turned the device on.</summary>
+    /// <summary>The signed-in user who turned the device on. Null for clients' devices and ones registered before sign-in existed.</summary>
     public int? UserId { get; set; }
     public User? User { get; set; }
 

@@ -150,6 +150,11 @@ services:
       App__TimeZone: ${APP_TIMEZONE:-Asia/Kolkata}
       Swagger__Enabled: ${SWAGGER_ENABLED:-false}
 
+      # Sign-in. The admin values create the first super admin, only while there is none.
+      Jwt__Key: ${JWT_KEY:-}
+      Seed__AdminEmail: ${SUPER_ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${SUPER_ADMIN_PASSWORD:-}
+
       Smtp__Host: ${SMTP_HOST:-}
       Smtp__Port: ${SMTP_PORT:-587}
       Smtp__Security: ${SMTP_SECURITY:-Auto}
