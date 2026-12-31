@@ -20,9 +20,6 @@ secrets/
 *firebase-adminsdk*.json
 *-service-account*.json
 appsettings.Development.json
-*.env
-.env*
-!.env.example
 
 # Runtime output
 **/logs/
